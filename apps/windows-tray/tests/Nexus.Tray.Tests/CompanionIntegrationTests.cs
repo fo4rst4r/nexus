@@ -23,6 +23,8 @@ namespace Nexus.Tray.Tests;
 [Trait("Category", "Companion")]
 public class CompanionIntegrationTests(ITestOutputHelper output)
 {
+    private static bool IsFinished(string state) => state is "COMPLETED" or "FAILED" or "CANCELLED";
+
     private static readonly Uri Url = new(Environment.GetEnvironmentVariable("NEXUS_IT_URL") ?? "http://127.0.0.1:1");
 
     private static string Totp(string uri, long step)
@@ -136,7 +138,7 @@ public class CompanionIntegrationTests(ITestOutputHelper output)
 
         // D5: what the PC reports about itself is off until the owner switches pc:read on
         var offRead = await owner.CreateJobAsync(ReadDisk, null);
-        var denied = await WaitAsync(owner, offRead.Job.Id, d => JobWatch.IsFinished(d.Job.State));
+        var denied = await WaitAsync(owner, offRead.Job.Id, d => IsFinished(d.Job.State));
         Assert.Contains(denied.Steps, st => st.ToolId == "pc_disk_usage" && st.Status == "denied");
         (await raw.PutAsJsonAsync("api/v1/jarvis/permissions/pc:read", new { level = 1 })).EnsureSuccessStatusCode();
 
@@ -156,7 +158,7 @@ public class CompanionIntegrationTests(ITestOutputHelper output)
         agent.Start();
         var pollsBefore = counting.Of("poll");
         var read = await owner.CreateJobAsync(ReadDisk, null);
-        var done = await WaitAsync(owner, read.Job.Id, d => JobWatch.IsFinished(d.Job.State));
+        var done = await WaitAsync(owner, read.Job.Id, d => IsFinished(d.Job.State));
         foreach (var st in done.Steps) output.WriteLine($"read step {st.ToolId} {st.Status} reason={st.Reason ?? "(none)"}");
         Assert.Equal("COMPLETED", done.Job.State);
         Assert.Contains(done.Steps, st => st.ToolId == "pc_disk_usage" && st.Status == "succeeded");
@@ -167,9 +169,9 @@ public class CompanionIntegrationTests(ITestOutputHelper output)
 
         // 4. emergency stop over the socket: the Job waiting for approval is cancelled; nothing opens
         var change = await owner.CreateJobAsync("Use the pc_open_app tool to open notepad. Do nothing else.", null);
-        await WaitAsync(owner, change.Job.Id, d => d.Job.State == "AWAITING_APPROVAL" || JobWatch.IsFinished(d.Job.State));
+        await WaitAsync(owner, change.Job.Id, d => d.Job.State == "AWAITING_APPROVAL" || IsFinished(d.Job.State));
         Assert.True(await link.EmergencyStopAsync(default) >= 1);
-        Assert.Equal("CANCELLED", (await WaitAsync(owner, change.Job.Id, d => JobWatch.IsFinished(d.Job.State))).Job.State);
+        Assert.Equal("CANCELLED", (await WaitAsync(owner, change.Job.Id, d => IsFinished(d.Job.State))).Job.State);
 
         // 5. test 17: the socket goes away -> polling takes over and delivers; test 18: it comes back with a fresh ticket
         var tickets = counting.Of("ticket");
@@ -177,7 +179,7 @@ public class CompanionIntegrationTests(ITestOutputHelper output)
         await Until(() => link.State == CompanionLinkState.PollingFallback, "polling fallback");
         pollsBefore = counting.Of("poll");
         var polled = await owner.CreateJobAsync(ReadDisk, null);
-        Assert.Equal("COMPLETED", (await WaitAsync(owner, polled.Job.Id, d => JobWatch.IsFinished(d.Job.State))).Job.State);
+        Assert.Equal("COMPLETED", (await WaitAsync(owner, polled.Job.Id, d => IsFinished(d.Job.State))).Job.State);
         Assert.True(counting.Of("poll") > pollsBefore);
         Assert.True(counting.Of("command") > 0); // ack, start, result went over HTTPS
         link.PreferSocket = true;
@@ -190,7 +192,7 @@ public class CompanionIntegrationTests(ITestOutputHelper output)
         await Until(() => link.State != CompanionLinkState.Connected, "link noticed the restart", 60);
         await Until(() => link.State == CompanionLinkState.Connected, "socket after restart", 120);
         var afterRestart = await owner.CreateJobAsync(ReadDisk, null);
-        Assert.Equal("COMPLETED", (await WaitAsync(owner, afterRestart.Job.Id, d => JobWatch.IsFinished(d.Job.State))).Job.State);
+        Assert.Equal("COMPLETED", (await WaitAsync(owner, afterRestart.Job.Id, d => IsFinished(d.Job.State))).Job.State);
         Assert.Equal(3, exec.Runs);
 
         // 7. test 23: the owner's switch closes the socket and refuses polling; nothing is delivered
@@ -203,14 +205,14 @@ public class CompanionIntegrationTests(ITestOutputHelper output)
 
         // 8. a change approved while control is off here: the PC declines and nothing opens (HTTPS, one tick at a time)
         var change2 = await owner.CreateJobAsync("Use the pc_open_app tool to open notepad. Do nothing else.", null);
-        var waiting = await WaitAsync(owner, change2.Job.Id, d => d.Job.State == "AWAITING_APPROVAL" || JobWatch.IsFinished(d.Job.State));
+        var waiting = await WaitAsync(owner, change2.Job.Id, d => d.Job.State == "AWAITING_APPROVAL" || IsFinished(d.Job.State));
         var step = Assert.Single(waiting.Steps, st => st.Status == "awaiting_approval");
         output.WriteLine($"approval card: reason={step.Reason ?? "(none)"} reversible={step.Tool?.Reversible} input={step.Input}");
         Assert.Equal("IT PC", step.Input.GetProperty("deviceName").GetString());
         Assert.Equal("pc:control", step.Tool?.Scope);
         await owner.DecideStepAsync(change2.Job.Id, step.Id, true, step.InputDigest);
         var manual = new CompanionAgent(companion, new CommandJournal(journalPath), exec, () => false, (t, b) => output.WriteLine($"notify: {t} {b}"));
-        var refused = await WaitAsync(owner, change2.Job.Id, d => JobWatch.IsFinished(d.Job.State), () => manual.RunOnceAsync(default));
+        var refused = await WaitAsync(owner, change2.Job.Id, d => IsFinished(d.Job.State), () => manual.RunOnceAsync(default));
         var after = Assert.Single(refused.Steps, st => st.ToolId == "pc_open_app");
         Assert.Equal("failed", after.Status);
         Assert.Contains("declined", after.Error);
@@ -219,13 +221,13 @@ public class CompanionIntegrationTests(ITestOutputHelper output)
         // 8b. D4: a real screenshot of this PC's desktop (approved), uploaded over HTTPS and read by Claude Haiku 5.5.
         // Only the step state and the answer's length are printed: the screen is private.
         var look = await owner.CreateJobAsync("Use the pc_screenshot tool once to look at this PC's screen, then tell me in one sentence which applications are visible. Do nothing else.", null);
-        var asks = await WaitAsync(owner, look.Job.Id, d => d.Job.State == "AWAITING_APPROVAL" || JobWatch.IsFinished(d.Job.State));
+        var asks = await WaitAsync(owner, look.Job.Id, d => d.Job.State == "AWAITING_APPROVAL" || IsFinished(d.Job.State));
         var shotStep = Assert.Single(asks.Steps, st => st.Status == "awaiting_approval");
         Assert.Equal("pc_screenshot", shotStep.ToolId);
         Assert.Equal("pc:screen", shotStep.Tool?.Scope);
         await owner.DecideStepAsync(look.Job.Id, shotStep.Id, true, shotStep.InputDigest);
         var viewer = new CompanionAgent(companion, new CommandJournal(journalPath), new LocalExecutor(), () => true, (t, b) => output.WriteLine($"notify: {t}"));
-        var seen = await WaitAsync(owner, look.Job.Id, d => JobWatch.IsFinished(d.Job.State), () => viewer.RunOnceAsync(default));
+        var seen = await WaitAsync(owner, look.Job.Id, d => IsFinished(d.Job.State), () => viewer.RunOnceAsync(default));
         foreach (var st in seen.Steps) output.WriteLine($"vision step {st.ToolId} {st.Status} error={st.Error ?? "(none)"}");
         Assert.Equal("COMPLETED", seen.Job.State);
         Assert.Contains(seen.Steps, st => st.ToolId == "pc_screenshot" && st.Status == "succeeded");
@@ -236,7 +238,7 @@ public class CompanionIntegrationTests(ITestOutputHelper output)
 
         // 8c. D5 reads through the real companion (pc:read is on): no approval, results to the model
         var reads = await owner.CreateJobAsync("Use pc_get_memory_usage once and pc_list_running_apps once, then say the memory use in percent and how many apps are open. Do nothing else.", null);
-        var readDone = await WaitAsync(owner, reads.Job.Id, d => JobWatch.IsFinished(d.Job.State), () => viewer.RunOnceAsync(default));
+        var readDone = await WaitAsync(owner, reads.Job.Id, d => IsFinished(d.Job.State), () => viewer.RunOnceAsync(default));
         foreach (var st in readDone.Steps) output.WriteLine($"d5 read step {st.ToolId} {st.Status}");
         Assert.Equal("COMPLETED", readDone.Job.State);
         Assert.Contains(readDone.Steps, st => st.ToolId == "pc_get_memory_usage" && st.Status == "succeeded");
@@ -249,14 +251,14 @@ public class CompanionIntegrationTests(ITestOutputHelper output)
         await Task.Delay(2500);
         var paintPid = Process.GetProcessesByName("mspaint").Select(p => { using (p) return p.Id; }).Single(id => !paintBefore.Contains(id));
         var closeOff = await owner.CreateJobAsync($"Use pc_close_app once with pid {paintPid} and app mspaint. Do nothing else.", null);
-        Assert.Contains((await WaitAsync(owner, closeOff.Job.Id, d => JobWatch.IsFinished(d.Job.State))).Steps, st => st.ToolId == "pc_close_app" && st.Status == "denied");
+        Assert.Contains((await WaitAsync(owner, closeOff.Job.Id, d => IsFinished(d.Job.State))).Steps, st => st.ToolId == "pc_close_app" && st.Status == "denied");
         (await raw.PutAsJsonAsync("api/v1/jarvis/permissions/pc:apps:manage", new { level = 4 })).EnsureSuccessStatusCode();
         var close = await owner.CreateJobAsync($"Use pc_close_app once with pid {paintPid} and app mspaint. Do nothing else.", null);
-        var closeAsks = await WaitAsync(owner, close.Job.Id, d => d.Job.State == "AWAITING_APPROVAL" || JobWatch.IsFinished(d.Job.State));
+        var closeAsks = await WaitAsync(owner, close.Job.Id, d => d.Job.State == "AWAITING_APPROVAL" || IsFinished(d.Job.State));
         var closeStep = Assert.Single(closeAsks.Steps, st => st.Status == "awaiting_approval"); // level 4, and still asks
         Assert.Equal("pc:apps:manage", closeStep.Tool?.Scope);
         await owner.DecideStepAsync(close.Job.Id, closeStep.Id, true, closeStep.InputDigest);
-        var closed = await WaitAsync(owner, close.Job.Id, d => JobWatch.IsFinished(d.Job.State), () => viewer.RunOnceAsync(default));
+        var closed = await WaitAsync(owner, close.Job.Id, d => IsFinished(d.Job.State), () => viewer.RunOnceAsync(default));
         foreach (var st in closed.Steps) output.WriteLine($"d5 close step {st.ToolId} {st.Status} verified={st.Verified} error={st.Error ?? "(none)"}");
         Assert.Equal("COMPLETED", closed.Job.State);
         Assert.Contains(closed.Steps, st => st.ToolId == "pc_close_app" && st.Status == "succeeded" && st.Verified == true);

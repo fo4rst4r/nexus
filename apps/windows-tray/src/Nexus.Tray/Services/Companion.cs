@@ -191,7 +191,7 @@ public sealed class CommandJournal
     }
 }
 
-/// <summary>A screenshot taken for Jarvis: uploaded once by the agent, never written to the journal.</summary>
+/// <summary>A screenshot taken for Nexus: uploaded once by the agent, never written to the journal.</summary>
 public sealed record ScreenshotCapture(byte[] Jpeg, int? Screen);
 
 /// <summary>Fits a screenshot for the vision model: at most MaxSide pixels on the long edge and MaxBytes as JPEG.</summary>
@@ -251,7 +251,7 @@ public sealed class LocalExecutor(InputSessionManager? sessions = null) : IComma
         return new System.Security.Principal.WindowsPrincipal(id).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
     }
 
-    public string? Refusal(string kind, JsonElement input) => Elevated() ? "Nexus is running as administrator; Jarvis never acts elevated" : kind switch
+    public string? Refusal(string kind, JsonElement input) => Elevated() ? "Nexus is running as administrator, and it never acts elevated" : kind switch
     {
         "pc_disk_usage" => null,
         "pc_screenshot" => ScreenIndex(input, out _) ? null : "That screen does not exist on this PC",
@@ -314,7 +314,7 @@ public sealed class LocalExecutor(InputSessionManager? sessions = null) : IComma
 }
 
 /// <summary>
-/// Runs Jarvis device commands on this PC. Polls only while enrolled and while the owner's master switch is on.
+/// Runs Nexus device commands on this PC. Polls only while enrolled and while the owner's master switch is on.
 /// A command runs at most once: the journal is checked before acting and written before asking to start.
 /// Cancel and emergency stop refuse to start; an action already running is not interrupted.
 /// </summary>
@@ -457,7 +457,7 @@ public sealed class CompanionAgent : IDisposable
         _journal.Write(new CommandJournal.Entry(cmd.Key, cmd.Id, cmd.Kind, "finished", outcome.Ok, result, outcome.Error, cmd.Attempt));
         // reads tell the owner nothing new; every change is announced (the screenshot has its own notice)
         // input actions are shown by the control indicator, not one balloon each
-        if (cmd.Kind is not ("pc_disk_usage" or "pc_screenshot" or "pc_input") && !PcCommands.Reads.Contains(cmd.Kind)) _notify("Jarvis acted on this PC", $"{cmd.Kind}: {(outcome.Ok ? "done" : outcome.Error)}");
+        if (cmd.Kind is not ("pc_disk_usage" or "pc_screenshot" or "pc_input") && !PcCommands.Reads.Contains(cmd.Kind)) _notify("Nexus acted on this PC", $"{cmd.Kind}: {(outcome.Ok ? "done" : outcome.Error)}");
         await ReportAsync(_journal.Get(cmd.Key)!, ct);
     }
 
@@ -468,7 +468,7 @@ public sealed class CompanionAgent : IDisposable
     private async Task<bool> UploadAsync(CompanionCommand cmd, ScreenshotCapture shot, CancellationToken ct)
     {
         if (!_controlAllowed()) return false; // emergency stop while capturing: the image is dropped here
-        _notify("Jarvis took a screenshot", "You approved it in Nexus. It is analysed and not kept.");
+        _notify("Nexus took a screenshot", "You approved it in Nexus. It is analysed and not kept.");
         try
         {
             await _api.UploadScreenshotAsync(cmd.Id, cmd.Attempt, shot.Jpeg, shot.Screen, ct);

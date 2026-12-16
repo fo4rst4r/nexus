@@ -9,7 +9,7 @@ using Windows.Media.Control;
 namespace Nexus.Tray.Services;
 
 /// <summary>
-/// D5: the named commands this PC runs for Jarvis beyond disk, open-app and screenshot. Fixed ids, inputs checked here
+/// D5: the named commands this PC runs for Nexus beyond disk, open-app and screenshot. Fixed ids, inputs checked here
 /// again (the server's check is not trusted on its own), bounded results, nothing stored, never elevated, no simulated
 /// keyboard or mouse. Window titles are capped and only returned, never kept.
 /// </summary>
@@ -173,7 +173,7 @@ public static partial class PcCommands
             {
                 // a Store app (Calculator) draws inside a window of ApplicationFrameHost: close that frame, as its X does
                 var frame = StoreAppFrame(pid);
-                if (frame == IntPtr.Zero) return Fail($"{app} (process {pid}) has no window to close; Jarvis never ends a process without one.");
+                if (frame == IntPtr.Zero) return Fail($"{app} (process {pid}) has no window to close; Nexus never ends a process without one.");
                 PostMessage(frame, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
                 try { while (IsWindow(frame) && IsWindowVisible(frame)) await Task.Delay(200, wait.Token); }
                 catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return Fail($"{app} (process {pid}) did not close its window within {CloseWaitMs / 1000} seconds. Nothing was forced."); }

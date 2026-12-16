@@ -9,7 +9,7 @@ using Nexus.Tray.Services;
 namespace Nexus.Tray;
 
 /// <summary>
-/// D6: while Jarvis controls this PC, a red frame around every screen and a banner at the top say so, with the time
+/// D6: while Nexus controls this PC, a red frame around every screen and a banner at the top say so, with the time
 /// left and how to stop. Topmost, never focused, never clickable: it can not take the session window's focus or a click.
 /// </summary>
 public sealed class ControlIndicator : IControlIndicator
@@ -59,7 +59,7 @@ public sealed class ControlIndicator : IControlIndicator
             Width = SystemParameters.VirtualScreenWidth,
             Height = SystemParameters.VirtualScreenHeight,
             Content = grid,
-            Title = "Jarvis is controlling this PC"
+            Title = "Nexus is controlling this PC"
         };
         _frame.SourceInitialized += (_, _) =>
         {
@@ -71,7 +71,7 @@ public sealed class ControlIndicator : IControlIndicator
         {
             var left = expiresAt - DateTimeOffset.UtcNow;
             if (left < TimeSpan.Zero) left = TimeSpan.Zero;
-            _text!.Text = $"Jarvis is controlling \"{Trim(windowTitle)}\"   ·   {left:m\\:ss} left   ·   Ctrl+Alt+End or touch the mouse or keyboard to stop";
+            _text!.Text = $"Nexus is controlling \"{Trim(windowTitle)}\"   ·   {left:m\\:ss} left   ·   Ctrl+Alt+End or touch the mouse or keyboard to stop";
         }
         Update();
         _tick = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Normal, (_, _) => Update(), _ui);

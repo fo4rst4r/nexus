@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 namespace Nexus.Tray.Services;
 
 /// <summary>
-/// Opens apps, presses media keys and opens https links when the owner asks Jarvis to.
+/// Opens apps, presses media keys and opens https links when the owner asks Nexus to.
 /// No shell and no arbitrary programs: apps are found among Start-menu shortcuts and installed Store apps.
 /// </summary>
 internal static class AppLauncher

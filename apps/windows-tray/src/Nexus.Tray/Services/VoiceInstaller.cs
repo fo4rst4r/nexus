@@ -5,7 +5,7 @@ using System.Security.Cryptography;
 namespace Nexus.Tray.Services;
 
 /// <summary>
-/// Installs what Jarvis needs on this PC, the same files and pinned hashes as scripts/install-jarvis-voice.ps1:
+/// Installs what Nexus needs on this PC, the same files and pinned hashes as scripts/install-jarvis-voice.ps1:
 /// Piper 2023.11.14-2 (MIT) with the community "jarvis" voice (MIT), and openWakeWord's v0.5.1 "hey jarvis"
 /// models (CC BY-NC-SA 4.0, personal use). Nothing lands in place unless its hash matches.
 /// </summary>

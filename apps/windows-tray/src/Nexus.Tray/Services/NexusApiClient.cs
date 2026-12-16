@@ -243,7 +243,7 @@ public sealed class NexusApiClient : IDisposable
     public Task<JsonElement> RemoveAvatarAsync(CancellationToken ct = default) =>
         SendAsync<JsonElement>(HttpMethod.Delete, "api/v1/profile/avatar", null, authorized: true, ct);
 
-    /// <summary>byVoice: asked by speaking to Jarvis, so the server answers with the Jarvis model (GPT) instead of Qwen.</summary>
+    /// <summary>byVoice: asked by speaking to Nexus, so the server answers with the Nexus model (GPT) instead of Qwen.</summary>
     public async Task<AssistantReply> ChatAsync(IReadOnlyList<ChatTurn> turns, bool byVoice = false, CancellationToken ct = default)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -252,22 +252,7 @@ public sealed class NexusApiClient : IDisposable
         return await SendAsync<AssistantReply>(HttpMethod.Post, "api/v1/ai/chat", body, authorized: true, timeout.Token);
     }
 
-    // ---- Jarvis: history, memory, Jobs and approvals all live on the server; the app only shows them ----
-
-    /// <summary>One Jarvis turn; the server keeps the history, so the same conversation continues on the web and the phone.</summary>
-    public async Task<JarvisChatReply> JarvisChatAsync(string message, string? conversationId, CancellationToken ct = default)
-    {
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromSeconds(120));
-        object body = conversationId is null ? new { message, timeZone = IanaZone() } : new { message, conversationId, timeZone = IanaZone() };
-        return await SendAsync<JarvisChatReply>(HttpMethod.Post, "api/v1/jarvis/chat", body, authorized: true, timeout.Token);
-    }
-
-    public Task<JarvisConversationList> GetJarvisConversationsAsync(int limit = 20, CancellationToken ct = default) =>
-        SendAsync<JarvisConversationList>(HttpMethod.Get, "api/v1/jarvis/conversations?limit=" + limit, null, authorized: true, ct);
-
-    public Task<JarvisConversationDetail> GetJarvisConversationAsync(string id, CancellationToken ct = default) =>
-        SendAsync<JarvisConversationDetail>(HttpMethod.Get, "api/v1/jarvis/conversations/" + Uri.EscapeDataString(id), null, authorized: true, ct);
+    // ---- Server Jobs: the PC companion and its tests use these ----
 
     public Task<JarvisJobList> GetJobsAsync(int limit = 30, CancellationToken ct = default) =>
         SendAsync<JarvisJobList>(HttpMethod.Get, "api/v1/jarvis/jobs?limit=" + limit, null, authorized: true, ct);
@@ -283,18 +268,12 @@ public sealed class NexusApiClient : IDisposable
     public Task<JsonElement> DecideStepAsync(string jobId, string stepId, bool approve, string inputDigest, CancellationToken ct = default) =>
         SendAsync<JsonElement>(HttpMethod.Post, $"api/v1/jarvis/jobs/{Uri.EscapeDataString(jobId)}/approve", new { stepId, approve, inputDigest }, authorized: true, ct);
 
-    // ---- M6 parity: memory (with dreaming proposals), skills and activity; the server decides everything ----
-    public Task<JsonElement> JarvisGetAsync(string path, CancellationToken ct = default) =>
-        SendAsync<JsonElement>(HttpMethod.Get, "api/v1/jarvis/" + path, null, authorized: true, ct);
-    public Task<JsonElement> JarvisSendAsync(HttpMethod method, string path, object? body = null, CancellationToken ct = default) =>
-        SendAsync<JsonElement>(method, "api/v1/jarvis/" + path, body, authorized: true, ct);
-
     /// <summary>action: pause, resume or cancel. All take effect between steps.</summary>
     public Task<JsonElement> JobActionAsync(string jobId, string action, CancellationToken ct = default) =>
         SendAsync<JsonElement>(HttpMethod.Post, $"api/v1/jarvis/jobs/{Uri.EscapeDataString(jobId)}/{action}", null, authorized: true, ct);
 
     /// <summary>Cancels every unfinished Job of the owner.</summary>
-    /// <summary>Enrolls this PC as the Jarvis desktop companion with a fresh 2FA code; the token comes back once.</summary>
+    /// <summary>Enrolls this PC as the Nexus desktop companion with a fresh 2FA code; the token comes back once.</summary>
     public Task<JsonElement> EnrollCompanionAsync(string code, string machineId, string name, string publicKey, CancellationToken ct = default) =>
         SendAsync<JsonElement>(HttpMethod.Post, "api/v1/jarvis/companion/enroll", new { code, deviceId = machineId, name, publicKey }, authorized: true, ct);
 
@@ -319,14 +298,14 @@ public sealed class NexusApiClient : IDisposable
             timeout.CancelAfter(TimeSpan.FromSeconds(45));
             using var response = await _http.SendAsync(request, timeout.Token);
             if (response.StatusCode == HttpStatusCode.Unauthorized && attempt == 0) { await RefreshAsync(ct); continue; }
-            if (!response.IsSuccessStatusCode) throw new NexusApiException((int)response.StatusCode, "TRANSCRIBE_FAILED", "Jarvis couldn't make out the question.");
+            if (!response.IsSuccessStatusCode) throw new NexusApiException((int)response.StatusCode, "TRANSCRIBE_FAILED", "Nexus couldn't make out the question.");
             using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
             return doc.RootElement.TryGetProperty("text", out var t) ? (t.GetString() ?? "").Trim() : "";
         }
     }
 
     /// <summary>
-    /// Jarvis' ElevenLabs voice, rendered by the server so the voice key never reaches this PC: a WAV with Jarvis's synthetic
+    /// Nexus' ElevenLabs voice, rendered by the server so the voice key never reaches this PC: a WAV with Nexus's synthetic
     /// colour, or an MP3 from a server that predates it. Tell them apart with <see cref="IsWav"/>.
     /// </summary>
     public async Task<byte[]> SpeakAsync(string text, CancellationToken ct = default)
@@ -340,7 +319,7 @@ public sealed class NexusApiClient : IDisposable
             timeout.CancelAfter(TimeSpan.FromSeconds(30));
             using var response = await _http.SendAsync(request, timeout.Token);
             if (response.StatusCode == HttpStatusCode.Unauthorized && attempt == 0) { await RefreshAsync(ct); continue; }
-            if (!response.IsSuccessStatusCode) throw new NexusApiException((int)response.StatusCode, "VOICE_FAILED", "The Jarvis voice is unavailable right now.");
+            if (!response.IsSuccessStatusCode) throw new NexusApiException((int)response.StatusCode, "VOICE_FAILED", "The Nexus voice is unavailable right now.");
             return await response.Content.ReadAsByteArrayAsync(ct);
         }
     }
@@ -470,7 +449,7 @@ public sealed class NexusApiClient : IDisposable
     private async Task<HttpResponseMessage> SendOnceAsync(HttpMethod method, string path, object? body, bool authorized, CancellationToken ct)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        // model calls set their own longer deadline (a Jarvis turn may fall back through several providers)
+        // model calls set their own longer deadline (a Nexus turn may fall back through several providers)
         if (!path.StartsWith("api/v1/ai/", StringComparison.Ordinal) && path != "api/v1/jarvis/chat") deadline.CancelAfter(TimeSpan.FromSeconds(20));
         var request = new HttpRequestMessage(method, path);
         if (body is not null) request.Content = JsonContent.Create(body, options: Json);

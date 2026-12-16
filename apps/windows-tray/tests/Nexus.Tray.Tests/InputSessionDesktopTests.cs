@@ -105,7 +105,7 @@ public class InputSessionDesktopTests
         var started = await m.StartAsync(J(Start("real-1")), CancellationToken.None);
         Assert.True(started.Ok, started.Error);
         Assert.True(indicator.Visible);
-        Assert.Contains("Jarvis is controlling", indicator.Banner);
+        Assert.Contains("Nexus is controlling", indicator.Banner);
 
         // 2. click into the text box, type, select all and delete with keys, type again, click the button
         var box = stage.On(() => stage.Box.TranslatePoint(new Point(10, 10), stage.Main));

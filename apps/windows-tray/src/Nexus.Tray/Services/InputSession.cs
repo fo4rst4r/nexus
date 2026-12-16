@@ -162,8 +162,8 @@ public sealed class InputSessionManager : IDisposable
         if (_desktop.BlockedDesktop() is { } blocked) return Fail(blocked == "pc_locked" ? "The PC is locked." : "A security prompt is on screen.");
         var name = _desktop.ProcessName(pid);
         if (name is null) return Fail("That window's process is not running.");
-        if (BlockedProcesses.Contains(name)) return Fail($"{name} is never controlled by Jarvis.");
-        if (_desktop.ElevatedOrUnknown(pid)) return Fail("That window runs as administrator (or can not be checked); Jarvis never controls it.");
+        if (BlockedProcesses.Contains(name)) return Fail($"{name} is never controlled by Nexus.");
+        if (_desktop.ElevatedOrUnknown(pid)) return Fail("That window runs as administrator (or can not be checked); Nexus never controls it.");
         var hwnd = _desktop.FindWindow(pid, title);
         if (hwnd == IntPtr.Zero) return Fail("That window was not found.");
         if (_desktop.IsMinimized(hwnd)) return Fail("That window is minimized.");
@@ -173,7 +173,7 @@ public sealed class InputSessionManager : IDisposable
             if (waited >= 5000) return Fail("You were using the PC, so the session did not start.");
             await Task.Delay(250, ct);
         }
-        if (!_desktop.BringToFront(hwnd) || _desktop.Foreground() != hwnd) return Fail("Windows did not let Jarvis bring that window to the front.");
+        if (!_desktop.BringToFront(hwnd) || _desktop.Foreground() != hwnd) return Fail("Windows did not let Nexus bring that window to the front.");
 
         var session = new Session(id, hwnd, pid, title, Bool(input, "keyboard"), Bool(input, "mouse"), _now().AddMinutes(minutes));
         lock (_gate)

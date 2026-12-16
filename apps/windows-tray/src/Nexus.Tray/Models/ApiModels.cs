@@ -225,17 +225,7 @@ public sealed record ScheduledSendList(IReadOnlyList<ScheduledSendItem> Schedule
 public sealed record ReminderList(IReadOnlyList<ReminderItem> Reminders);
 public sealed record ReminderEnvelope(ReminderItem Reminder);
 
-// ---- Jarvis (/api/v1/jarvis): server-side conversations, Jobs and approvals ----
-
-public sealed record JarvisConversation(string Id, string? Title, string CreatedAt, string UpdatedAt);
-
-public sealed record JarvisMessage(string Id, string Role, string Content, string? Model, string CreatedAt);
-
-public sealed record JarvisChatReply(JarvisConversation Conversation, JarvisMessage Message, string Model);
-
-public sealed record JarvisConversationList(IReadOnlyList<JarvisConversation> Conversations);
-
-public sealed record JarvisConversationDetail(JarvisConversation Conversation, IReadOnlyList<JarvisMessage> Messages);
+// ---- Server Jobs (/api/v1/jarvis): used by the PC companion ----
 
 public sealed record JarvisJob(
     string Id,

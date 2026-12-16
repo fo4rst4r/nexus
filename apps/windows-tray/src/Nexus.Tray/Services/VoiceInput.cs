@@ -4,9 +4,9 @@ using NAudio.Wave;
 namespace Nexus.Tray.Services;
 
 /// <summary>
-/// One 16 kHz mono microphone stream for Jarvis. Idle: each 80 ms goes to the local wake-word model.
+/// One 16 kHz mono microphone stream for Nexus. Idle: each 80 ms goes to the local wake-word model.
 /// Recording: the question is kept until about a second of silence (10 s at most) and returned as WAV.
-/// Paused: audio is dropped (while Jarvis thinks or speaks, so his own voice can't wake him).
+/// Paused: audio is dropped (while Nexus thinks or speaks, so his own voice can't wake him).
 /// Only a recorded question ever leaves the PC, and only after a wake, a double clap or a mic press.
 /// </summary>
 public sealed class VoiceInput : IDisposable
@@ -39,7 +39,7 @@ public sealed class VoiceInput : IDisposable
 
     public VoiceInput(WakeWordDetector? detector) => _detector = detector;
 
-    /// <summary>What the voice pipeline did, for diagnosing "Jarvis didn't hear me": %LOCALAPPDATA%/Nexus/voice.log.</summary>
+    /// <summary>What the voice pipeline did, for diagnosing "Nexus didn't hear me": %LOCALAPPDATA%/Nexus/voice.log.</summary>
     public static readonly string LogPath = Path.Combine(Services.AppPaths.Data, "voice.log");
 
     private static readonly object LogGate = new();

@@ -25,7 +25,7 @@ public sealed class TrayIcon : IDisposable
         menu.Items.Add("Refresh now", null, (_, _) => refresh());
         menu.Items.Add("Sign out", null, (_, _) => signOut());
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("Emergency stop Jarvis (Ctrl+Alt+End)", null, (_, _) => emergencyStop());
+        menu.Items.Add("Emergency stop Nexus (Ctrl+Alt+End)", null, (_, _) => emergencyStop());
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Quit Nexus", null, (_, _) => quit());
 

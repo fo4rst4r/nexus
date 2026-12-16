@@ -8,7 +8,7 @@ using Nexus.Tray.Services;
 namespace Nexus.Tray;
 
 /// <summary>
-/// Jarvis on this PC: enrollment (fresh 2FA code), the master switch "Allow Jarvis to control this PC" (off by
+/// Nexus on this PC: enrollment (fresh 2FA code), the master switch "Allow Nexus to control this PC" (off by
 /// default), and the emergency stop. The companion has its own credential; it never uses the owner's session.
 /// </summary>
 public partial class MainWindow
@@ -47,7 +47,7 @@ public partial class MainWindow
             // DPAPI can no longer read the machine key (another Windows profile, a restored backup): enroll again
             _companionStore.Clear();
             SetControl(false);
-            Notify?.Invoke("Jarvis can no longer control this PC", "This PC's machine key is missing or unreadable. Enroll this PC again in Settings.");
+            Notify?.Invoke("Nexus can no longer control this PC", "This PC's machine key is missing or unreadable. Enroll this PC again in Settings.");
             return;
         }
         _companionClient = new CompanionClient(new Uri(cred.ServerUrl), cred.Token, RemoteControlAgent.DeviceId, _companionKey);
@@ -61,7 +61,7 @@ public partial class MainWindow
         {
             sessions.Ended += (id, reason, serverKnows) =>
             {
-                Dispatcher.BeginInvoke(() => Notify?.Invoke("Jarvis stopped controlling this PC", SessionEndText(reason)));
+                Dispatcher.BeginInvoke(() => Notify?.Invoke("Nexus stopped controlling this PC", SessionEndText(reason)));
                 if (!serverKnows) _ = ReportSessionEndAsync(link, id, reason);
             };
             link.InputSessionEnded += (id, reason) => sessions.End(id, reason, serverKnows: true);
@@ -81,7 +81,7 @@ public partial class MainWindow
             _companionStore.Clear();
             CompanionMachineKey.Delete(CompanionMachineKey.DefaultPath);
             SetControl(false);
-            Notify?.Invoke("Jarvis can no longer control this PC", why + " Enroll this PC again in Settings.");
+            Notify?.Invoke("Nexus can no longer control this PC", why + " Enroll this PC again in Settings.");
         });
         agent.CredentialRejected += rejected;
         link.CredentialRejected += rejected;
@@ -125,13 +125,13 @@ public partial class MainWindow
         "tray_stop" => "Stopped from the tray.",
         "expired" => "The approved time ran out.",
         "pc_locked" => "The PC was locked.",
-        "secure_desktop" => "A security prompt appeared; Jarvis never interacts with it.",
+        "secure_desktop" => "A security prompt appeared; Nexus never interacts with it.",
         "window_changed" => "The approved window was no longer in front.",
         "control_disabled" => "Control of this PC was switched off.",
         "companion_disconnected" => "The connection to the server dropped.",
         "emergency_stop" => "Emergency stop.",
         "permission_revoked" => "Keyboard and mouse permission was switched off.",
-        "companion_revoked" => "This PC's Jarvis credential was revoked.",
+        "companion_revoked" => "This PC's Nexus credential was revoked.",
         "job_finished" => "The Job finished.",
         "owner_cancelled" => "The Job was cancelled.",
         _ => "It ended (" + reason + ")."
@@ -188,7 +188,7 @@ public partial class MainWindow
         var card = Card();
         var body = new StackPanel { Margin = new Thickness(20, 16, 20, 18) };
         card.Children.Add(body);
-        body.Children.Add(new TextBlock { Text = "Jarvis on this PC", FontSize = 20, FontWeight = FontWeights.Medium, Margin = new Thickness(0, 0, 0, 4) });
+        body.Children.Add(new TextBlock { Text = "Nexus on this PC", FontSize = 20, FontWeight = FontWeights.Medium, Margin = new Thickness(0, 0, 0, 4) });
         var cred = _companionStore.Load();
         body.Children.Add(new TextBlock
         {
@@ -227,22 +227,22 @@ public partial class MainWindow
         }
         else
         {
-            body.Children.Add(new TextBlock { Text = "Allow Jarvis to control this PC", FontWeight = FontWeights.Medium, Margin = new Thickness(0, 0, 0, 6) });
+            body.Children.Add(new TextBlock { Text = "Allow Nexus to control this PC", FontWeight = FontWeights.Medium, Margin = new Thickness(0, 0, 0, 6) });
             var modes = new WrapPanel();
             foreach (var (label, on) in new[] { ("Off", false), ("On", true) })
             {
                 var chip = new RadioButton { Style = (Style)FindResource("Chip"), Content = label, IsChecked = _controlOn == on, GroupName = "jarvisControl", Margin = new Thickness(0, 0, 8, 8) };
-                AutomationProperties_SetName(chip, "Allow Jarvis to control this PC: " + label);
+                AutomationProperties_SetName(chip, "Allow Nexus to control this PC: " + label);
                 chip.Checked += (_, _) => { if (_controlOn != on) SetControl(on); };
                 modes.Children.Add(chip);
             }
             body.Children.Add(modes);
             _linkStatus = new TextBlock { Text = LinkText(_companionLink?.State ?? CompanionLinkState.Disabled), FontSize = 12.5, Margin = new Thickness(0, 0, 0, 6) };
-            AutomationProperties_SetName(_linkStatus, "Jarvis connection status");
+            AutomationProperties_SetName(_linkStatus, "Nexus connection status");
             body.Children.Add(_linkStatus);
             body.Children.Add(new TextBlock
             {
-                Text = "Off: Jarvis cannot act here; its PC steps fail without running. On: only named actions (disk usage, opening Notepad, Calculator or Paint), each change approved by you first. Emergency stop: the tray menu or Ctrl+Alt+End.",
+                Text = "Off: Nexus cannot act here; its PC steps fail without running. On: only named actions (disk usage, opening Notepad, Calculator or Paint), each change approved by you first. Emergency stop: the tray menu or Ctrl+Alt+End.",
                 Foreground = (Brush)FindResource("Muted"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 10)
             });
             var remove = new Button { Content = "Remove from this PC", Style = (Style)FindResource("PillButton"), HorizontalAlignment = HorizontalAlignment.Left };

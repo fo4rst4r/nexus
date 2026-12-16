@@ -21,7 +21,7 @@ public partial class MainWindow
         _scratchHotkey = RegisterHotKey(new WindowInteropHelper(this).Handle, ScratchHotkeyId, 0x0002 | 0x0004 | 0x4000 /* CTRL | SHIFT | NOREPEAT */, 0x4E /* N */);
         // Ctrl+Shift+Space: ask Nexus by voice from any app
         RegisterHotKey(new WindowInteropHelper(this).Handle, VoiceHotkeyId, 0x0002 | 0x0004 | 0x4000, 0x20 /* SPACE */);
-        // Ctrl+Alt+End: emergency stop for Jarvis on this PC, from any app
+        // Ctrl+Alt+End: emergency stop for Nexus on this PC, from any app
         // D6: a keyboard/mouse session never starts unless this registration worked
         _stopHotkey = RegisterHotKey(new WindowInteropHelper(this).Handle, StopHotkeyId, 0x0002 | 0x0001 | 0x4000 /* CTRL | ALT | NOREPEAT */, 0x23 /* END */);
 
