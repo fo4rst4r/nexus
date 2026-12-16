@@ -161,6 +161,7 @@ public partial class MainWindow
     public async Task EmergencyStopAsync(string source = "tray_stop")
     {
         _inputSessions?.EndActive(source); // input stops before anything else, even before the server hears of it
+        _ = Services.AssistantEngine.SetModeAsync("pilot", false); // the voice assistant's Pilot mode stops too
         _controlOn = false;
         var note = "Control of this PC is off.";
         int? cancelled = null;

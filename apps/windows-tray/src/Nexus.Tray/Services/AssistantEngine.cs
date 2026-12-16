@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.IO;
+using System.Net.Http;
+using System.Text.Json;
 
 namespace Nexus.Tray.Services;
 
@@ -25,5 +27,27 @@ internal static class AssistantEngine
         if (open) psi.ArgumentList.Add("--open");
         try { using var _ = Process.Start(psi); return true; }
         catch (System.ComponentModel.Win32Exception) { return false; }
+    }
+
+    // the assistant's local API: only answers this PC (it refuses other hosts and web pages)
+    private static readonly HttpClient Http = new() { BaseAddress = new Uri("http://127.0.0.1:8000"), Timeout = TimeSpan.FromSeconds(3) };
+
+    /// <summary>Pilot and Vision mode as the assistant has them; null when it isn't running.</summary>
+    public static async Task<(bool Pilot, bool Vision)?> GetModesAsync()
+    {
+        try
+        {
+            // client=hud without listening: reads state, leaves queued announcements for the assistant to speak
+            using var doc = JsonDocument.Parse(await Http.GetStringAsync("/v1/ultron/events?client=hud"));
+            return (doc.RootElement.GetProperty("pilot_on").GetBoolean(), doc.RootElement.GetProperty("vision_on").GetBoolean());
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException) { return null; }
+    }
+
+    /// <summary>Turns "pilot" or "vision" mode on or off; false when the assistant didn't take it.</summary>
+    public static async Task<bool> SetModeAsync(string mode, bool on)
+    {
+        try { using var r = await Http.PostAsync($"/v1/ultron/{mode}?on={(on ? "true" : "false")}", null); return r.IsSuccessStatusCode; }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { return false; }
     }
 }

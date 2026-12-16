@@ -23,6 +23,20 @@ public sealed class TrayIcon : IDisposable
         };
         menu.Items.Add("Open Nexus", null, (_, _) => open());
         menu.Items.Add("Open Nexus assistant", null, (_, _) => Services.AssistantEngine.Start(open: true));
+        // Pilot / Vision follow the assistant: read when the menu opens, flipped on click
+        var pilot = new Forms.ToolStripMenuItem("Pilot mode") { CheckOnClick = true, Enabled = false };
+        var vision = new Forms.ToolStripMenuItem("Vision mode") { CheckOnClick = true, Enabled = false };
+        pilot.Click += (_, _) => _ = Services.AssistantEngine.SetModeAsync("pilot", pilot.Checked);
+        vision.Click += (_, _) => _ = Services.AssistantEngine.SetModeAsync("vision", vision.Checked);
+        menu.Items.Add(pilot);
+        menu.Items.Add(vision);
+        menu.Opening += async (_, _) =>
+        {
+            var modes = await Services.AssistantEngine.GetModesAsync();
+            pilot.Enabled = vision.Enabled = modes is not null;
+            pilot.Checked = modes?.Pilot ?? false;
+            vision.Checked = modes?.Vision ?? false;
+        };
         menu.Items.Add("Refresh now", null, (_, _) => refresh());
         menu.Items.Add("Sign out", null, (_, _) => signOut());
         menu.Items.Add(new Forms.ToolStripSeparator());
