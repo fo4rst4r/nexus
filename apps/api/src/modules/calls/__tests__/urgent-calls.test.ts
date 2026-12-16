@@ -49,7 +49,7 @@ describe("what counts as very urgent", () => {
     ]);
   });
 
-  it("writes like Jarvis, in the owner's time zone", () => {
+  it("writes like Nexus, in the owner's time zone", () => {
     expect(alertText(pickUrgent(feed, since), new Date("2026-12-06T16:30:00Z"), "America/La_Paz")).toBe(
       "Good afternoon, sir. Desk lamp is out for delivery today. USPS 9400 has been delivered. An urgent payment email from billing: Your card payment was declined."
     );
@@ -86,7 +86,7 @@ describe("alert windows", () => {
 
     expect(first[0]).toMatchObject({ outcome: "sent", texted: false });
     expect(emitted).toHaveLength(1);
-    expect(emitted[0]).toMatchObject({ title: "Jarvis", priority: "high" });
+    expect(emitted[0]).toMatchObject({ title: "Nexus", priority: "high" });
     expect(second[0]!.outcome).toBe("nothing");
   });
 

@@ -1,4 +1,4 @@
-// M6: the Jarvis workspace in the web console: chat, Jobs and approvals, memory (with history and dreaming
+// M6: the Nexus workspace in the web console: chat, Jobs and approvals, memory (with history and dreaming
 // proposals), skills (test, approve, roll back), activity and permissions, kept live by the jarvis.* socket events.
 // The script is appended to the console's own module (LOGIN_JS), so it uses apiJson, setActiveView and friends.
 // Everything from the server is put on the page with textContent, never as HTML.
@@ -6,7 +6,7 @@
 export const JARVIS_RAIL_BUTTON = `
           <button class="rail-item" type="button" data-view="jarvis">
             <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /> <path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z" /></svg>
-            <span>Jarvis</span>
+            <span>Nexus</span>
             <span id="rail-jarvis-badge" class="rail-badge hidden">0</span>
           </button>`;
 
@@ -14,12 +14,12 @@ export const JARVIS_VIEW_HTML = `
           <div id="view-jarvis" class="console-view hidden">
             <section id="jv-unavailable" class="flow-table-card hidden" aria-live="polite">
               <div class="flow-table-header"><div>
-                <h2 class="flow-table-title">Jarvis isn't available on this server</h2>
-                <span class="field-help">This Nexus server doesn't run Jarvis yet. The Assistant page still works.</span>
+                <h2 class="flow-table-title">Nexus isn't available on this server</h2>
+                <span class="field-help">This Nexus server doesn't run Nexus yet. The Assistant page still works.</span>
               </div></div>
             </section>
             <div id="jv-shell">
-              <div class="jv-tabs" role="tablist" aria-label="Jarvis sections">
+              <div class="jv-tabs" role="tablist" aria-label="Nexus sections">
                 <button class="tab-btn" type="button" role="tab" data-jtab="chat" aria-selected="true">Chat</button>
                 <button class="tab-btn" type="button" role="tab" data-jtab="jobs" aria-selected="false">Jobs <span id="jv-approvals-count" class="rail-badge hidden">0</span></button>
                 <button class="tab-btn" type="button" role="tab" data-jtab="memory" aria-selected="false">Memory <span id="jv-proposals-count" class="rail-badge hidden">0</span></button>
@@ -32,8 +32,8 @@ export const JARVIS_VIEW_HTML = `
               <section id="jv-tab-chat" class="flow-table-card chat-card jv-tab" role="tabpanel">
                 <div class="flow-table-header">
                   <div>
-                    <h2 class="flow-table-title">Chat with Jarvis</h2>
-                    <span class="field-help">Ask answers from what Jarvis knows. Do it starts a Job: anything that changes something waits for your approval in Jobs.</span>
+                    <h2 class="flow-table-title">Chat with Nexus</h2>
+                    <span class="field-help">Ask answers from what Nexus knows. Do it starts a Job: anything that changes something waits for your approval in Jobs.</span>
                   </div>
                   <div class="action-row">
                     <label for="jv-conv-select" class="sr-only">Conversation</label>
@@ -42,8 +42,8 @@ export const JARVIS_VIEW_HTML = `
                 </div>
                 <div id="jv-chat-log" class="chat-log" role="log" aria-live="polite"></div>
                 <form id="jv-chat-form" class="chat-form">
-                  <label for="jv-chat-input" class="sr-only">Message to Jarvis</label>
-                  <textarea id="jv-chat-input" rows="2" maxlength="4000" placeholder="Ask Jarvis, or tell it what to do" required></textarea>
+                  <label for="jv-chat-input" class="sr-only">Message to Nexus</label>
+                  <textarea id="jv-chat-input" rows="2" maxlength="4000" placeholder="Ask Nexus, or tell it what to do" required></textarea>
                   <button id="jv-ask-btn" class="btn btn-white" type="submit">Ask</button>
                   <button id="jv-do-btn" class="btn" type="button">Do it</button>
                 </form>
@@ -67,12 +67,12 @@ export const JARVIS_VIEW_HTML = `
                 <div class="flow-table-header">
                   <div>
                     <h2 class="flow-table-title">Memory</h2>
-                    <span class="field-help">What Jarvis remembers about you. Confirmed came from you; inferred is Jarvis's reading of your chats.</span>
+                    <span class="field-help">What Nexus remembers about you. Confirmed came from you; inferred is Nexus's reading of your chats.</span>
                   </div>
                 </div>
                 <div class="jv-card">
                   <h3 class="jv-h3">Dreaming</h3>
-                  <p class="field-help">When on, Jarvis now and then reads your new chat messages (never what it saw on your PC) and saves plain facts as inferred. Anything it would merge, correct or add as an instruction waits here for you.</p>
+                  <p class="field-help">When on, Nexus now and then reads your new chat messages (never what it saw on your PC) and saves plain facts as inferred. Anything it would merge, correct or add as an instruction waits here for you.</p>
                   <div class="action-row">
                     <label class="jv-switch"><input id="jv-dream-toggle" type="checkbox"> <span>Dreaming on</span></label>
                     <button id="jv-dream-run" class="btn btn-sm" type="button">Dream now</button>
@@ -82,7 +82,7 @@ export const JARVIS_VIEW_HTML = `
                 </div>
                 <form id="jv-mem-add" class="jv-card jv-inline">
                   <label for="jv-mem-content" class="sr-only">New memory</label>
-                  <input id="jv-mem-content" class="field-input" maxlength="1000" placeholder="Tell Jarvis something to remember" required>
+                  <input id="jv-mem-content" class="field-input" maxlength="1000" placeholder="Tell Nexus something to remember" required>
                   <label for="jv-mem-category" class="sr-only">Category</label>
                   <select id="jv-mem-category" class="field-input jv-select">
                     <option>fact</option><option>preference</option><option>person</option><option>project</option><option>routine</option><option>instruction</option><option>other</option>
@@ -117,7 +117,7 @@ export const JARVIS_VIEW_HTML = `
               <section id="jv-tab-activity" class="flow-table-card jv-tab hidden" role="tabpanel">
                 <div class="flow-table-header"><div>
                   <h2 class="flow-table-title">Activity</h2>
-                  <span class="field-help">Every decision and action Jarvis took, newest first.</span>
+                  <span class="field-help">Every decision and action Nexus took, newest first.</span>
                 </div></div>
                 <div class="table-scroll"><table class="flow-table">
                   <thead><tr><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Tool</th><th scope="col">Detail</th></tr></thead>
@@ -128,7 +128,7 @@ export const JARVIS_VIEW_HTML = `
               <section id="jv-tab-permissions" class="flow-table-card jv-tab hidden" role="tabpanel">
                 <div class="flow-table-header"><div>
                   <h2 class="flow-table-title">Permissions</h2>
-                  <span class="field-help">0 off, 1 observe, 2 prepare, 3 ask before each action, 4 act on its own (some actions always ask). A change applies to Jarvis's very next step.</span>
+                  <span class="field-help">0 off, 1 observe, 2 prepare, 3 ask before each action, 4 act on its own (some actions always ask). A change applies to Nexus's very next step.</span>
                 </div></div>
                 <div class="table-scroll"><table class="flow-table">
                   <thead><tr><th scope="col">Scope</th><th scope="col">Level</th></tr></thead>
@@ -166,8 +166,8 @@ tr.is-selected td { background: #16161A; }
 
 export const JARVIS_JS = String.raw`
 
-// ---- Jarvis workspace (M6) ----
-VIEW_TITLES.jarvis = "Jarvis";
+// ---- Nexus workspace (M6) ----
+VIEW_TITLES.jarvis = "Nexus";
 var jvTab = "chat";
 var jvConversation = null;
 var jvSelectedJob = null;
@@ -202,7 +202,7 @@ function jvRows(tbody, cols, rows, empty) {
   if (!rows.length) { tbody.appendChild(jvEl("tr", null, [jvEl("td", { colspan: String(cols), text: empty })])); return; }
   for (var r of rows) tbody.appendChild(r);
 }
-function jvErr(err) { showError(err instanceof Error ? err.message : "Jarvis request failed."); }
+function jvErr(err) { showError(err instanceof Error ? err.message : "Nexus request failed."); }
 async function jvApi(url, method, body) {
   var opts = { method: method || "GET" };
   if (body !== undefined) { opts.headers = { "Content-Type": "application/json" }; opts.body = JSON.stringify(body); }
@@ -216,7 +216,7 @@ function jvSetTab(name) {
   void loadJarvisData();
 }
 
-// the live server may not run Jarvis yet: say so once instead of failing every view
+// the live server may not run Nexus yet: say so once instead of failing every view
 async function jvCheckAvailable() {
   if (jvAvailable !== null) return jvAvailable;
   try { await jvApi("/api/v1/jarvis/permissions"); jvAvailable = true; }
@@ -304,7 +304,7 @@ async function jvAsk(text) {
     void jvLoadConversations();
   } catch (err) {
     thinking.remove();
-    jvSay("assistant", err instanceof Error ? err.message : "Jarvis did not answer.", null, true);
+    jvSay("assistant", err instanceof Error ? err.message : "Nexus did not answer.", null, true);
   } finally { btn.disabled = false; }
 }
 async function jvDo(text) {
@@ -399,7 +399,7 @@ function jvStepCard(jobId, s) {
       try { await jvApi("/api/v1/jarvis/jobs/" + encodeURIComponent(jobId) + "/resolve", "POST", { stepId: s.id, happened: happened }); await jvLoadJobs(); }
       catch (err) { jvErr(err); }
     };
-    card.appendChild(jvEl("span", { text: "Jarvis can't tell whether this happened. Check, then tell it:" }));
+    card.appendChild(jvEl("span", { text: "Nexus can't tell whether this happened. Check, then tell it:" }));
     card.appendChild(jvEl("div", { class: "jv-actions" }, [
       jvEl("button", { class: "btn btn-sm", type: "button", text: "It happened", onclick: function () { resolve(true); } }),
       jvEl("button", { class: "btn btn-sm", type: "button", text: "It did not happen", onclick: function () { resolve(false); } })
@@ -459,7 +459,7 @@ async function jvLoadDreaming() {
       var decide = async function (verb) {
         try {
           var r = await jvApi("/api/v1/jarvis/memory/proposals/" + encodeURIComponent(p.id) + "/" + verb, "POST");
-          if (r.state === "stale") showError("That memory changed since Jarvis proposed this, so it was not applied.");
+          if (r.state === "stale") showError("That memory changed since Nexus proposed this, so it was not applied.");
           await jvLoadMemory();
           void jvLoadCounts();
         } catch (err) { jvErr(err); }
@@ -562,7 +562,7 @@ function onJarvisEvent(msg) {
   document.getElementById("jv-do-btn").addEventListener("click", function () { var t = input.value.trim(); if (!t) return; input.value = ""; void jvDo(t); });
   document.getElementById("jv-conv-select").addEventListener("change", function (e) { void jvOpenConversation(e.target.value).catch(jvErr); });
   document.getElementById("jv-stop-btn").addEventListener("click", async function () {
-    if (!confirm("Stop every running Jarvis Job and end any keyboard or mouse control now?")) return;
+    if (!confirm("Stop every running Nexus Job and end any keyboard or mouse control now?")) return;
     try { var r = await jvApi("/api/v1/jarvis/stop", "POST"); showSuccess("Stopped " + r.cancelled + " Job(s)."); await loadJarvisData(); } catch (err) { jvErr(err); }
   });
   document.getElementById("jv-mem-add").addEventListener("submit", async function (e) {

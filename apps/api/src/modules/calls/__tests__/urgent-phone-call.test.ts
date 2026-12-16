@@ -47,7 +47,7 @@ function setup(feed: NotificationRecord[], over: Record<string, string> = {}, di
   return { run, store, placed, dialed };
 }
 
-describe("Jarvis phoning the owner", () => {
+describe("Nexus phoning the owner", () => {
   it("defaults to 12:00 at GMT-4, which is 16:00 UTC", () => {
     const config = loadConfig(env);
     expect(phoneCallSchedule(config)).toEqual({ pattern: "0 12 * * *", tz: "Etc/GMT+4" });

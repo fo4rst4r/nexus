@@ -10,7 +10,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { AttemptFailure, nonEmpty, retryAtFrom, type CompletionRequest, type ModelMessage, type ProviderAdapter, type ProviderAnswer, type ToolCall } from "./gateway.js";
 
-/** The only Anthropic model Jarvis may use (owner's rule); config refuses any other anthropic route. */
+/** The only Anthropic model Nexus may use (owner's rule); config refuses any other anthropic route. */
 export const ANTHROPIC_MODEL = "claude-haiku-5-5";
 const BINDING_BETA = "thinking-binding-controls-2026-08-01";
 // thinking counts toward max_tokens; this headroom keeps a reply from being cut off by it

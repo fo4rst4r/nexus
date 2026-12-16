@@ -36,7 +36,7 @@ async function realTools() {
   return { registry: new ToolRegistry(assistantTools({ assistant, mailRepo, packageRepo, reminderRepo })), threadId };
 }
 
-describe("Jarvis tools over the real assistant", () => {
+describe("Nexus tools over the real assistant", () => {
   it("uses the assistant's own schemas and keeps PC control out", async () => {
     const { registry } = await realTools();
     for (const t of registry.list()) expect(t.parameters).toBe(ASSISTANT_TOOLS.find((a) => a.function.name === t.id)!.function.parameters);

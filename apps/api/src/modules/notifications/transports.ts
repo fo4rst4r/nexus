@@ -45,7 +45,7 @@ export class NtfyTransport implements NotificationTransport {
     if (this.config.NTFY_TOKEN.trim().length > 0) {
       headers.Authorization = `Bearer ${this.config.NTFY_TOKEN.trim()}`;
     }
-    // https pages, or the iPhone app's own nexus://jarvis link (opens the Jarvis chat)
+    // https pages, or the iPhone app's own nexus://jarvis link (opens the Nexus chat)
     const linkOk = (u?: string | null) => !!u && (u.startsWith("https://") || u.startsWith("nexus://jarvis"));
     const clickUrl = linkOk(notification.deepLink) ? notification.deepLink! : this.config.API_PUBLIC_URL;
 

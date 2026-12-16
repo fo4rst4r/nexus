@@ -14,7 +14,7 @@ const VALID_ENV = {
 };
 
 describe("loadConfig", () => {
-  it("defaults Jarvis to Qwen through OpenRouter, then Gemini 4 Hydrogen, with GPT only through AgentRouter (Haiku is voice only)", () => {
+  it("defaults Nexus to Qwen through OpenRouter, then Gemini 4 Hydrogen, with GPT only through AgentRouter (Haiku is voice only)", () => {
     expect(loadConfig(VALID_ENV).JARVIS_MODEL_ROUTES).toEqual([
       { provider: "openrouter", model: "qwen/qwen4-35b-a3b" },
       { provider: "google", model: "gemini-4-hydrogen" },
@@ -34,7 +34,7 @@ describe("loadConfig", () => {
   it("refuses GPT models through OpenRouter and unknown providers", () => {
     expect(() => loadConfig({ ...VALID_ENV, JARVIS_MODEL_ROUTES: "openrouter:openai/gpt-6.2-sol" })).toThrow(/GPT models go through agentrouter only/);
     expect(() => loadConfig({ ...VALID_ENV, JARVIS_MODEL_ROUTES: "openrouter:qwen/qwen4-35b-a3b,openrouter:gpt-6.2-sol" })).toThrow(/agentrouter only/);
-    expect(() => loadConfig({ ...VALID_ENV, JARVIS_MODEL_ROUTES: "openai:gpt-6.2-sol" })).toThrow(/unknown Jarvis provider/);
+    expect(() => loadConfig({ ...VALID_ENV, JARVIS_MODEL_ROUTES: "openai:gpt-6.2-sol" })).toThrow(/unknown Nexus provider/);
   });
 
   it("loads and parses valid configuration", () => {

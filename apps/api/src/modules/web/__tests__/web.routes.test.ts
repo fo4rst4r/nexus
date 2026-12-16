@@ -108,7 +108,7 @@ describe("Nexus public web routes and design hygiene", () => {
         expect(jsRes.body).not.toContain("\u2014");
       }
 
-      // M6: the Jarvis workspace ships with the console: its view, its rail entry and its script
+      // M6: the Nexus workspace ships with the console: its view, its rail entry and its script
       const consolePage = await app.inject({ method: "GET", url: "/login" });
       expect(consolePage.body).toContain('id="view-jarvis"');
       expect(consolePage.body).toContain('data-view="jarvis"');

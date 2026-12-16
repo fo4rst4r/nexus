@@ -5,7 +5,7 @@ import { phoneCallsConfigured, placeOwnerCall } from "../phone/dialer.js";
 import { alertText, type CallStore, pickUrgent } from "./urgent-calls.js";
 
 /**
- * Jarvis phones the owner once a day at PHONE_CALL_TIME (PHONE_CALL_TZ), and only when something SUPER urgent came in
+ * Nexus phones the owner once a day at PHONE_CALL_TIME (PHONE_CALL_TZ), and only when something SUPER urgent came in
  * since the last call: a delivery exception, or a payment that failed or is late. Everything else stays a text and a
  * push. The items count as handled before dialing, so a failed call never repeats them or loops.
  */

@@ -30,7 +30,7 @@ function setup() {
 
 const sms = (from: string, text: string, messageId = "m1") => ({ results: [{ messageId, from, text }] });
 
-describe("texting Jarvis", () => {
+describe("texting Nexus", () => {
   it("answers the owner read-only and texts the reply back", async () => {
     const { app, run, send } = setup();
     const res = await app.inject({ method: "POST", url: `/api/v1/sms/inbound/${SECRET}`, payload: sms("17873753621", "Where are my packages?") });

@@ -15,7 +15,7 @@ try {
   const callId = await placeOwnerCall(
     config,
     new RedisPlacedCalls(redis),
-    "Hello, it's Jarvis. This is a test call: the phone line works. Ask me anything, or just hang up."
+    "Hello, it's Nexus. This is a test call: the phone line works. Ask me anything, or just hang up."
   );
   console.log(`Test call placed (${callId}).`);
 } catch (err) {

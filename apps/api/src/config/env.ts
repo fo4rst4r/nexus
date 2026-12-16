@@ -157,7 +157,7 @@ export function loadConfig(envSource: Record<string, string | undefined> = proce
       .filter(Boolean),
     // voice questions go to Claude Haiku 5.5 first; if it fails, these OpenRouter models, then OPENROUTER_MODELS
     JARVIS_MODELS: (envSource.JARVIS_MODELS ?? "").split(",").map((m) => m.trim()).filter(Boolean),
-    // Jarvis agent platform (typed chat, Jobs, dreaming): provider:model routes, tried in order. Owner's routing
+    // Nexus agent platform (typed chat, Jobs, dreaming): provider:model routes, tried in order. Owner's routing
     // (2026-12-09): Claude Haiku 5.5 is for voice only, so Qwen first, then Gemini (free tier); GPT only via AgentRouter.
     JARVIS_MODEL_ROUTES: parseRoutes(
       envSource.JARVIS_MODEL_ROUTES || "openrouter:qwen/qwen4-35b-a3b,google:gemini-4-hydrogen,agentrouter:gpt-6.2-sol"
@@ -169,7 +169,7 @@ export function loadConfig(envSource: Record<string, string | undefined> = proce
     GOOGLE_AI_API_KEY: envSource.GOOGLE_AI_API_KEY ?? "",
     ANTHROPIC_API_KEY: envSource.ANTHROPIC_API_KEY ?? "",
     // paid Haiku route: requests reserved in Postgres before they are sent, so spend has a ceiling
-    // (300/day of a typical Jarvis request is well under $1/day at Haiku 5.5's published prices)
+    // (300/day of a typical Nexus request is well under $1/day at Haiku 5.5's published prices)
     JARVIS_ANTHROPIC_RPD: parseNumber(envSource.JARVIS_ANTHROPIC_RPD, 300, "JARVIS_ANTHROPIC_RPD"),
     JARVIS_ANTHROPIC_RPM: parseNumber(envSource.JARVIS_ANTHROPIC_RPM, 20, "JARVIS_ANTHROPIC_RPM"),
     JARVIS_ANTHROPIC_TPM: parseNumber(envSource.JARVIS_ANTHROPIC_TPM, 400_000, "JARVIS_ANTHROPIC_TPM"),
@@ -194,26 +194,26 @@ export function loadConfig(envSource: Record<string, string | undefined> = proce
     ELEVENLABS_VOICE_ID: envSource.ELEVENLABS_VOICE_ID ?? "",
     ELEVENLABS_MODEL: envSource.ELEVENLABS_MODEL ?? "eleven_turbo_v2_5",
     ELEVENLABS_STT_MODEL: envSource.ELEVENLABS_STT_MODEL ?? "scribe_v2",
-    // ElevenLabs speaking rate for Jarvis (1 = the voice as recorded); its other saved settings are kept
+    // ElevenLabs speaking rate for Nexus (1 = the voice as recorded); its other saved settings are kept
     JARVIS_VOICE_SPEED: Math.min(1.2, Math.max(0.7, Number(envSource.JARVIS_VOICE_SPEED ?? "1.15") || 1.15)),
-    // Jarvis messages the owner only at these local times, and only about deliveries and urgent payments.
+    // Nexus messages the owner only at these local times, and only about deliveries and urgent payments.
     // Urgent alerts always go out as push notifications; with these Infobip settings they are also texted.
     INFOBIP_API_KEY: envSource.INFOBIP_API_KEY ?? "",
     INFOBIP_BASE_URL: envSource.INFOBIP_BASE_URL ?? "",
     INFOBIP_SMS_FROM: envSource.INFOBIP_SMS_FROM ?? "",
     OWNER_PHONE_NUMBER: envSource.OWNER_PHONE_NUMBER ?? "",
-    // the owner's second phone: Jarvis calls it when Dial refuses the first, and takes calls from it
+    // the owner's second phone: Nexus calls it when Dial refuses the first, and takes calls from it
     OWNER_PHONE_NUMBER_2: envSource.OWNER_PHONE_NUMBER_2 ?? "",
-    // texting Jarvis: Infobip forwards inbound SMS to /api/v1/sms/inbound/<this secret>; empty = off
+    // texting Nexus: Infobip forwards inbound SMS to /api/v1/sms/inbound/<this secret>; empty = off
     SMS_INBOUND_SECRET: envSource.SMS_INBOUND_SECRET ?? "",
-    // phoning Jarvis through Dial's audio pipe (wss://<host>/api/v1/phone/dial/<call_id>); empty secret = off
+    // phoning Nexus through Dial's audio pipe (wss://<host>/api/v1/phone/dial/<call_id>); empty secret = off
     DIAL_AUDIO_SECRET: envSource.DIAL_AUDIO_SECRET ?? "",
-    // Jarvis calling the owner: Dial API key and the Dial number to call from; empty = no outbound calls
+    // Nexus calling the owner: Dial API key and the Dial number to call from; empty = no outbound calls
     DIAL_API_KEY: envSource.DIAL_API_KEY ?? "",
     DIAL_FROM_NUMBER: envSource.DIAL_FROM_NUMBER ?? "",
-    // the digits the owner keys in (then #) when phoning Jarvis; empty = Jarvis refuses calls in
+    // the digits the owner keys in (then #) when phoning Nexus; empty = Nexus refuses calls in
     PHONE_PIN: (envSource.PHONE_PIN ?? "").replace(/\D/g, ""),
-    // Jarvis phones the owner once a day, only when something SUPER urgent came in (see urgent-phone-call.ts)
+    // Nexus phones the owner once a day, only when something SUPER urgent came in (see urgent-phone-call.ts)
     PHONE_AUTO_CALL: parseBoolean(envSource.PHONE_AUTO_CALL, true),
     PHONE_CALL_TIME: /^([01]\d|2[0-3]):[0-5]\d$/.test(envSource.PHONE_CALL_TIME ?? "") ? envSource.PHONE_CALL_TIME! : "12:00",
     // GMT-4 all year (IANA names it Etc/GMT+4: the sign is inverted)
@@ -251,19 +251,19 @@ export function loadConfig(envSource: Record<string, string | undefined> = proce
   if (!parseBoolean(envSource.JARVIS_GOOGLE_FREE_TIER, true)) {
     candidate.JARVIS_MODEL_ROUTES = candidate.JARVIS_MODEL_ROUTES.filter((r) => r.provider !== "google");
     candidate.JARVIS_VISION_ROUTES = candidate.JARVIS_VISION_ROUTES.filter((r) => r.provider !== "google");
-    if (candidate.JARVIS_MODEL_ROUTES.length === 0) throw new Error("Invalid Nexus API configuration: JARVIS_GOOGLE_FREE_TIER=false leaves no Jarvis model route.");
+    if (candidate.JARVIS_MODEL_ROUTES.length === 0) throw new Error("Invalid Nexus API configuration: JARVIS_GOOGLE_FREE_TIER=false leaves no Nexus model route.");
   }
   // the owner's rule: GPT models never go through OpenRouter (its key must not be used for them)
   const allRoutes = [...candidate.JARVIS_MODEL_ROUTES, ...candidate.JARVIS_VISION_ROUTES];
   const gptOnOpenRouter = allRoutes.find((r) => r.provider === "openrouter" && /(^|\/)(gpt|o\d)/i.test(r.model));
   if (gptOnOpenRouter) {
-    throw new Error(`Invalid Nexus API configuration: a Jarvis route sends ${gptOnOpenRouter.model} through OpenRouter; GPT models go through agentrouter only.`);
+    throw new Error(`Invalid Nexus API configuration: a Nexus route sends ${gptOnOpenRouter.model} through OpenRouter; GPT models go through agentrouter only.`);
   }
   const unknownProvider = allRoutes.find((r) => !["anthropic", "openrouter", "agentrouter", "google"].includes(r.provider));
   if (unknownProvider) {
-    throw new Error(`Invalid Nexus API configuration: unknown Jarvis provider "${unknownProvider.provider}" (use anthropic, google, openrouter or agentrouter).`);
+    throw new Error(`Invalid Nexus API configuration: unknown Nexus provider "${unknownProvider.provider}" (use anthropic, google, openrouter or agentrouter).`);
   }
-  // Haiku 5.5 is the only Anthropic model Jarvis may use: never a silent move to Haiku 4.5 or another Claude model
+  // Haiku 5.5 is the only Anthropic model Nexus may use: never a silent move to Haiku 4.5 or another Claude model
   const otherClaude = allRoutes.find((r) => r.provider === "anthropic" && r.model !== "claude-haiku-5-5");
   if (otherClaude) {
     throw new Error(`Invalid Nexus API configuration: anthropic route ${otherClaude.model} is not allowed; the only Anthropic model is claude-haiku-5-5.`);

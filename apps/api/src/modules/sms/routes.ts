@@ -21,7 +21,7 @@ function secretMatches(given: string, expected: string): boolean {
 }
 
 /**
- * Texting Jarvis: Infobip forwards SMS sent to the Nexus number here. Only texts from OWNER_PHONE_NUMBER are
+ * Texting Nexus: Infobip forwards SMS sent to the Nexus number here. Only texts from OWNER_PHONE_NUMBER are
  * answered, and the answer only ever goes to that number. SMS sender IDs can be spoofed, so a text runs the
  * assistant read-only: it can answer questions but never change mail, reminders or the PC.
  */
@@ -74,7 +74,7 @@ export function registerSmsRoutes(
             lastAt = Date.now();
             await send(answer.reply);
           } catch (err) {
-            request.log.warn({ err }, "texting Jarvis failed");
+            request.log.warn({ err }, "texting Nexus failed");
             await Promise.resolve(send("Sorry sir, I couldn't answer that just now.")).catch(() => undefined);
           }
         }

@@ -83,7 +83,7 @@ async function harness() {
 }
 
 
-describe("Jarvis Job controls for the desktop", () => {
+describe("Nexus Job controls for the desktop", () => {
   it("an approval card carries the reason, tool and reversibility; pause holds an approved action until resume", async () => {
     const t = await harness();
     try {

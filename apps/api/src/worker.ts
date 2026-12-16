@@ -236,7 +236,7 @@ async function main(): Promise<void> {
           store: workerConnection,
           userIds: await authRepo.listUserIds()
         });
-        console.log("Jarvis alert window:", JSON.stringify(results.map((r) => ({ outcome: r.outcome, texted: r.texted, textError: r.textError }))));
+        console.log("Nexus alert window:", JSON.stringify(results.map((r) => ({ outcome: r.outcome, texted: r.texted, textError: r.textError }))));
         return;
       }
       if (job.name === "calendar-sync") {
@@ -252,9 +252,9 @@ async function main(): Promise<void> {
           notificationRepo,
           store: workerConnection,
           placed: new RedisPlacedCalls(workerConnection),
-          ownerUserId: (await authRepo.listUserIds())[0] // a single-owner server, as texting Jarvis assumes
+          ownerUserId: (await authRepo.listUserIds())[0] // a single-owner server, as texting Nexus assumes
         });
-        console.log("Jarvis phone window:", JSON.stringify(result));
+        console.log("Nexus phone window:", JSON.stringify(result));
         return;
       }
       if (job.name === "morning-briefing") {
@@ -285,7 +285,7 @@ async function main(): Promise<void> {
     await registry.maintenanceQueue.removeJobScheduler("morning-briefing");
   }
 
-  // Jarvis' urgent messages: only at these times (owner's local time), never late if the worker was down
+  // Nexus' urgent messages: only at these times (owner's local time), never late if the worker was down
   for (const old of ["urgent-call-0", "urgent-call-1", "urgent-call-2", "urgent-call-3"]) {
     await registry.maintenanceQueue.removeJobScheduler(old);
   }
@@ -301,7 +301,7 @@ async function main(): Promise<void> {
   // the owner's Google Calendar into Nexus's copy, and Nexus changes out to Google
   await registry.maintenanceQueue.upsertJobScheduler("calendar-sync", { every: 10 * 60 * 1000 }, { name: "calendar-sync", data: {} });
 
-  // Jarvis phones the owner: once a day, only for SUPER urgent items; never late if the worker was down
+  // Nexus phones the owner: once a day, only for SUPER urgent items; never late if the worker was down
   if (config.PHONE_AUTO_CALL) {
     await registry.maintenanceQueue.upsertJobScheduler("urgent-phone-call", phoneCallSchedule(config), { name: "urgent-phone-call", data: {} });
   } else {

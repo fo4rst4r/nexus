@@ -15,6 +15,6 @@ export function companionGate(config: AppConfig, authRepo: Pick<AuthRepository, 
     if (!device || device.revokedAt !== null) throw new AppHttpError(401, "COMPANION_REVOKED", "This PC's credential was revoked; enroll again.");
     if (!device.tokenExpiresAt || device.tokenExpiresAt.getTime() <= Date.now()) throw new AppHttpError(401, "DEVICE_TOKEN_EXPIRED", "Device token has expired; enroll again.");
     const owner = await authRepo.findUserById(device.userId);
-    if (!owner || owner.companionDisabled) throw new AppHttpError(503, "COMPANION_PAUSED", "The owner switched Jarvis PC control off on the server.");
+    if (!owner || owner.companionDisabled) throw new AppHttpError(503, "COMPANION_PAUSED", "The owner switched Nexus PC control off on the server.");
   };
 }

@@ -44,7 +44,7 @@ function harness(anthropicReplies: Array<Response | "HANG">, opts: { routes?: st
   return { gw, sent, toAnthropic: () => sent.filter((s) => s.host === "api.anthropic.com") };
 }
 
-const ask: CompletionRequest = { messages: [{ role: "system", content: "You are Jarvis." }, { role: "user", content: "Hello" }], maxTokens: 500, temperature: 0.3 };
+const ask: CompletionRequest = { messages: [{ role: "system", content: "You are Nexus." }, { role: "user", content: "Hello" }], maxTokens: 500, temperature: 0.3 };
 
 describe("Claude Haiku 5.5 adapter (mocked HTTP)", () => {
   it("translates to the Messages API: system on top, no sampling parameters, adaptive thinking with drop_block, effort, and the key only in the auth header", async () => {
@@ -54,7 +54,7 @@ describe("Claude Haiku 5.5 adapter (mocked HTTP)", () => {
     const [req] = t.toAnthropic();
     expect(req!.body).toMatchObject({
       model: "claude-haiku-5-5",
-      system: "You are Jarvis.",
+      system: "You are Nexus.",
       max_tokens: 500 + 2048,
       messages: [{ role: "user", content: [{ type: "text", text: "Hello" }] }],
       thinking: { type: "adaptive", display: "omitted", block_binding: { prefix_mismatch_behavior: "drop_block" } },

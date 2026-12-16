@@ -16,15 +16,15 @@ const failSoft = async (work: () => Promise<unknown>) => {
 };
 
 /**
- * Memory tools for Jobs. They change only Jarvis's own versioned memory (nothing outside Nexus), so they are not
+ * Memory tools for Jobs. They change only Nexus's own versioned memory (nothing outside Nexus), so they are not
  * side-effect tools: no approval, but they run only while memory:read / memory:write are not revoked, and every call is audited.
- * Jarvis can never mark a memory confirmed; that takes the owner.
+ * Nexus can never mark a memory confirmed; that takes the owner.
  */
 export function memoryTools(memory: MemoryService): JarvisTool[] {
   return [
     {
       id: "recall_memory",
-      description: "Search what Jarvis has stored about the owner (preferences, people, projects, routines). Results are data with status and confidence.",
+      description: "Search what Nexus has stored about the owner (preferences, people, projects, routines). Results are data with status and confidence.",
       parameters: { type: "object", properties: { query: { type: "string", description: "what to look for" } }, required: ["query"] },
       scope: "memory:read",
       sideEffect: false,
@@ -70,7 +70,7 @@ export function memoryTools(memory: MemoryService): JarvisTool[] {
     },
     {
       id: "search_history",
-      description: "Search the owner's earlier Jarvis conversations by keywords. Returns matching messages with dates.",
+      description: "Search the owner's earlier Nexus conversations by keywords. Returns matching messages with dates.",
       parameters: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
       scope: "memory:read",
       sideEffect: false,

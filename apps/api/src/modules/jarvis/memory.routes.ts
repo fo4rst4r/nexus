@@ -33,7 +33,7 @@ export interface MemoryRouteDeps {
   audit: (entry: AuditEntry) => Promise<void>;
 }
 
-/** The owner's view of Jarvis memory. What the owner writes here is "confirmed"; everything else stays "inferred". */
+/** The owner's view of Nexus memory. What the owner writes here is "confirmed"; everything else stays "inferred". */
 export function registerJarvisMemoryRoutes(app: FastifyInstance, deps: MemoryRouteDeps): void {
   const requireClient = requireScopes(deps.config, deps.authRepo, ["client:full"]);
   const guard = async <T>(work: () => Promise<T>): Promise<T> => {

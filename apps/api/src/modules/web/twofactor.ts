@@ -1,4 +1,4 @@
-// Turning on 2FA from the web console's Security page (enrolling a PC for Jarvis needs it). The setup key is shown
+// Turning on 2FA from the web console's Security page (enrolling a PC for Nexus needs it). The setup key is shown
 // once, for typing into an authenticator app; server text goes in with textContent only.
 
 export const TWOFACTOR_VIEW_HTML = `
@@ -36,8 +36,8 @@ export const TWOFACTOR_JS = String.raw`
 async function loadTwoFactor() {
   var s = await apiJson("/api/v1/auth/2fa");
   document.getElementById("tf-status").textContent = s.enabled
-    ? "On. Signing in and enrolling a PC for Jarvis ask for a code from your authenticator app."
-    : "Off. Turn it on to enroll a PC for Jarvis (Windows app: Settings → Jarvis on this PC) and to protect sign-in.";
+    ? "On. Signing in and enrolling a PC for Nexus ask for a code from your authenticator app."
+    : "Off. Turn it on to enroll a PC for Nexus (Windows app: Settings → Nexus on this PC) and to protect sign-in.";
   document.getElementById("tf-start").classList.toggle("hidden", s.enabled);
   if (s.enabled) document.getElementById("tf-setup").classList.add("hidden");
 }

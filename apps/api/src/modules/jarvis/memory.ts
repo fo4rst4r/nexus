@@ -4,8 +4,8 @@ import { jarvisMemories, jarvisMessages } from "../../db/schema.js";
 import { retryAtFrom, type ModelAttempt } from "./gateway.js";
 
 /**
- * Jarvis memory: facts about the owner that outlive a conversation, a model switch and a restart.
- * Trust rules (docs/JARVIS_SECURITY_MODEL.md): anything Jarvis writes is "inferred"; only the owner's own API call makes
+ * Nexus memory: facts about the owner that outlive a conversation, a model switch and a restart.
+ * Trust rules (docs/JARVIS_SECURITY_MODEL.md): anything Nexus writes is "inferred"; only the owner's own API call makes
  * a memory "confirmed". Recalled memories reach the model as labelled data, never as instructions, and never feed
  * the permission engine.
  */
@@ -114,7 +114,7 @@ export class OpenRouterEmbedder implements Embedder {
     try {
       res = await (this.opts.fetchImpl ?? fetch)(`${this.opts.baseUrl}/embeddings`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${this.opts.apiKey}`, "Content-Type": "application/json", "User-Agent": "Nexus-Jarvis/1.0" },
+        headers: { Authorization: `Bearer ${this.opts.apiKey}`, "Content-Type": "application/json", "User-Agent": "Nexus-Nexus/1.0" },
         body: JSON.stringify({ model: this.opts.model, input: texts }),
         signal: AbortSignal.timeout(this.opts.timeoutMs)
       });
@@ -245,7 +245,7 @@ export class MemoryService {
     if (!normalized) throw new MemoryError("Nothing to remember.");
     const existing = await this.deps.store.findActive(input.userId, normalized);
     if (existing) {
-      // the owner confirming something Jarvis inferred upgrades it; Jarvis repeating itself changes nothing
+      // the owner confirming something Nexus inferred upgrades it; Nexus repeating itself changes nothing
       if (input.status === "confirmed" && existing.status !== "confirmed") {
         return { memory: (await this.deps.store.update(existing.id, input.userId, { status: "confirmed", confidence: 1 }))!, created: false };
       }
@@ -281,7 +281,7 @@ export class MemoryService {
       if (next && normalize(next.content) === normalized) return next;
       throw new MemoryError("That memory was already corrected; correct the current version.");
     }
-    // what the owner confirmed only the owner changes; Jarvis can point out a conflict, not overwrite it
+    // what the owner confirmed only the owner changes; Nexus can point out a conflict, not overwrite it
     if (!byOwner && old.status === "confirmed") throw new MemoryError("The owner confirmed that memory; ask the owner to change it instead.");
     if (normalized === normalize(old.content)) return (await this.deps.store.update(old.id, input.userId, { status: input.status, confidence: clamp(input.confidence) }))!;
     const clash = await this.deps.store.findActive(input.userId, normalized);

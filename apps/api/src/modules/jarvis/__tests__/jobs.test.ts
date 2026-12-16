@@ -85,7 +85,7 @@ function setup(turns: Array<ToolCall[] | string | "FAIL">, toolOpts?: Parameters
 
 const lastToolMessage = (j: { transcript: Array<{ role: string; content?: unknown }> }) => String(j.transcript.filter((m) => m.role === "tool").at(-1)?.content ?? "");
 
-describe("Jarvis Jobs", () => {
+describe("Nexus Jobs", () => {
   it("runs read steps without approval, audits every call and completes", async () => {
     const t = setup([[call("read_notes")], "You have no notes, sir."]);
     const id = await t.start();

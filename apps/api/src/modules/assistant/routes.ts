@@ -16,7 +16,7 @@ const ChatBodySchema = Type.Object({
     { minItems: 1, maxItems: 30 }
   ),
   timeZone: Type.Optional(Type.String({ maxLength: 64 })),
-  // "voice" = asked by speaking to Jarvis: answered by the Jarvis model (GPT), typed questions stay on Qwen
+  // "voice" = asked by speaking to Nexus: answered by the Nexus model (GPT), typed questions stay on Qwen
   channel: Type.Optional(Type.Union([Type.Literal("voice"), Type.Literal("text")]))
 });
 

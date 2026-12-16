@@ -40,7 +40,7 @@ import { DesktopRunner, HttpDesktopAgent, type ModelReply } from "./modules/desk
 import { DrizzleDesktopStore, SCREENSHOT_DAYS } from "./modules/desktop/store.js";
 
 /**
- * jarvis-worker: runs Jarvis Jobs, separate from nexus-worker so a long agent run never delays mail sync or reminders.
+ * jarvis-worker: runs Nexus Jobs, separate from nexus-worker so a long agent run never delays mail sync or reminders.
  * Every Job's state is in Postgres, so this process can stop at any moment and pick up where it left off.
  */
 async function main(): Promise<void> {
@@ -103,7 +103,7 @@ async function main(): Promise<void> {
 
   // concurrency 1: one Job step at a time (see the JobRunner shortcut note)
   const worker = new Worker<JarvisJobData>(QUEUE_JARVIS_JOBS, async (job) => runner.advance(job.data.jobId), { connection, concurrency: 1 });
-  worker.on("failed", (job, err) => console.error("Jarvis Job advance failed:", job?.data.jobId, err.message));
+  worker.on("failed", (job, err) => console.error("Nexus Job advance failed:", job?.data.jobId, err.message));
 
   // Claude's desktop: its own queue and worker, so a long desktop task never holds up Jobs
   const desktopStore = new DrizzleDesktopStore(dbClient.db);
@@ -137,24 +137,24 @@ async function main(): Promise<void> {
     void jobs
       .expireApprovals(new Date())
       .then((ids) => Promise.all(ids.map(enqueue)))
-      .catch((err: unknown) => console.error("Jarvis approval expiry failed:", err));
+      .catch((err: unknown) => console.error("Nexus approval expiry failed:", err));
     // PC commands: lost leases go back to pending, unclaimed ones expire, silent running ones become uncertain
     void commands
       .sweep(new Date())
       .then((ids) => Promise.all(ids.map(enqueue)))
-      .catch((err: unknown) => console.error("Jarvis device command sweep failed:", err));
+      .catch((err: unknown) => console.error("Nexus device command sweep failed:", err));
     // control sessions past their 5 minutes, or approved and never started
     void inputSessions
       .sweep()
       .then((ids) => Promise.all(ids.map(enqueue)))
-      .catch((err: unknown) => console.error("Jarvis input session sweep failed:", err));
+      .catch((err: unknown) => console.error("Nexus input session sweep failed:", err));
   }, 15_000);
   expiry.unref();
 
   // M4: owners who switched dreaming on, with new chat messages; capped per owner per day inside Dreaming
   const dreaming = new Dreaming({ store: new DrizzleDreamStore(dbClient.db), memories: memoryStore, memory, gateway, modelLog, audit: (e) => jobs.audit(e) });
   const dreamTick = setInterval(() => {
-    void dreaming.dreamDue().catch((err: unknown) => console.error("Jarvis dreaming tick failed:", err));
+    void dreaming.dreamDue().catch((err: unknown) => console.error("Nexus dreaming tick failed:", err));
     void desktopStore.pruneScreenshots(new Date(Date.now() - SCREENSHOT_DAYS * 86_400_000)).catch(() => {});
   }, 60 * 60_000);
   dreamTick.unref();

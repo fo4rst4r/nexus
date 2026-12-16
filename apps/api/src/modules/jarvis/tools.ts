@@ -5,7 +5,7 @@ import type { ReminderRepository } from "../reminders/reminders.js";
 import type { ToolSpec } from "./gateway.js";
 
 /**
- * Jarvis tool registry. Each tool declares its scope, whether it changes anything, its timeout and how to verify
+ * Nexus tool registry. Each tool declares its scope, whether it changes anything, its timeout and how to verify
  * that a change really happened. Execution reuses the existing assistant tool code, so there is one implementation.
  * No tool takes free text that gets executed: the owner chose named, allowlisted commands only (option a).
  */
@@ -45,7 +45,7 @@ export interface JarvisTool {
   scope: JarvisScope;
   /** further scopes whose data the tool also returns; revoking any of them blocks the tool */
   alsoReads?: JarvisScope[];
-  /** changes something outside Jarvis: needs approval at first, is checked afterwards, and is never replayed blindly */
+  /** changes something outside Nexus: needs approval at first, is checked afterwards, and is never replayed blindly */
   sideEffect: boolean;
   /** for side-effect tools: how the owner can undo it, declared in code; absent = not known to be reversible */
   reversible?: string;

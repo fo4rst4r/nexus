@@ -79,7 +79,7 @@ async function harness() {
   return { app, api, ship, gateway, jobs, skills, runs, notes };
 }
 
-describe("Jarvis skills", () => {
+describe("Nexus skills", () => {
   it("row 5: a completed Job becomes a draft skill, passes its dry-run test without side effects, and is approved", async () => {
     const t = await harness();
     try {

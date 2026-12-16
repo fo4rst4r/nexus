@@ -11,7 +11,7 @@ export function phoneCallsConfigured(config: AppConfig): boolean {
 export class PhoneCallError extends Error {}
 
 /**
- * Has Dial phone the owner; Jarvis opens with the greeting. Only the owner's phones are ever dialled: the first, then
+ * Has Dial phone the owner; Nexus opens with the greeting. Only the owner's phones are ever dialled: the first, then
  * the second when Dial refuses the first (a region it can't call, say). Dial connects only once the owner answers,
  * which takes seconds, long after the id is stored.
  */
@@ -22,7 +22,7 @@ export async function placeOwnerCall(config: AppConfig, placed: PlacedCalls, gre
     const res = await fetchImpl("https://api.getdial.ai/api/v1/calls", {
       method: "POST",
       headers: { Authorization: `Bearer ${config.DIAL_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ to, fromNumber: config.DIAL_FROM_NUMBER, outboundInstruction: "Jarvis calling its owner.", maxCallDurationSeconds: MAX_CALL_MS / 1000 }),
+      body: JSON.stringify({ to, fromNumber: config.DIAL_FROM_NUMBER, outboundInstruction: "Nexus calling its owner.", maxCallDurationSeconds: MAX_CALL_MS / 1000 }),
       signal: AbortSignal.timeout(15_000)
     });
     const answer = (await res.json().catch(() => ({}))) as { call?: { id?: string }; code?: string; error?: { code?: string } | string };

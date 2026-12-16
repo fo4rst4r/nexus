@@ -82,7 +82,7 @@ export function speakable(text: string): string {
 }
 
 /**
- * Jarvis's synthetic "AI assistant" colour: a short comb filter (metallic resonance) and a light ring modulation,
+ * Nexus's synthetic "AI assistant" colour: a short comb filter (metallic resonance) and a light ring modulation,
  * blended under the dry voice so every word stays clear. Generic processing, not any person's voice.
  * The Windows app applies the same numbers (RoboticVoice.cs); change both together.
  */

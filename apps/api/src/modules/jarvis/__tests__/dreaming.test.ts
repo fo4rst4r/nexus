@@ -44,7 +44,7 @@ function setup() {
   return { chats, memories, memory, jobs, store, gateway, dreaming, say, setNow: (d: Date) => (now = d) };
 }
 
-describe("Jarvis dreaming (M4)", () => {
+describe("Nexus dreaming (M4)", () => {
   it("is off by default: no model call, nothing read", async () => {
     const t = setup();
     await t.say("I live in Leeds.");

@@ -612,7 +612,7 @@ export const scheduledSends = pgTable(
   (table) => [index("scheduled_sends_status_idx").on(table.status, table.sendAt), index("scheduled_sends_user_idx").on(table.userId)]
 );
 
-// Jarvis agent platform (docs/JARVIS_ARCHITECTURE.md). Every row is scoped to one user.
+// Nexus agent platform (docs/JARVIS_ARCHITECTURE.md). Every row is scoped to one user.
 export const jarvisConversations = pgTable(
   "jarvis_conversations",
   {
@@ -677,7 +677,7 @@ export const jarvisModelCalls = pgTable(
   (table) => [index("jarvis_model_calls_user_idx").on(table.userId, table.createdAt)]
 );
 
-// Jarvis Jobs (M2): an objective the agent works through in persisted steps. `transcript` is the checkpoint the
+// Nexus Jobs (M2): an objective the agent works through in persisted steps. `transcript` is the checkpoint the
 // worker resumes from; steps are written before they run, so a restart never repeats a side effect.
 export const jarvisJobs = pgTable(
   "jarvis_jobs",
@@ -770,7 +770,7 @@ export const jarvisPermissions = pgTable(
   (table) => [primaryKey({ columns: [table.userId, table.scope] })]
 );
 
-// Jarvis memory (M2 step 2). A correction writes a new row and points the old one at it; recall ignores superseded rows.
+// Nexus memory (M2 step 2). A correction writes a new row and points the old one at it; recall ignores superseded rows.
 export const jarvisMemories = pgTable(
   "jarvis_memories",
   {
@@ -782,7 +782,7 @@ export const jarvisMemories = pgTable(
     content: text("content").notNull(),
     // lower-cased, punctuation-free content: the same fact saved twice is one row
     normalized: text("normalized").notNull(),
-    // confirmed (the owner said so through the API), inferred (Jarvis wrote it), unverified (imported or doubtful)
+    // confirmed (the owner said so through the API), inferred (Nexus wrote it), unverified (imported or doubtful)
     status: text("status").notNull(),
     confidence: real("confidence").notNull(),
     entity: text("entity"),
@@ -803,7 +803,7 @@ export const jarvisMemories = pgTable(
   ]
 );
 
-// Jarvis skills (M2 step 2). Versions never change once written; the skill points at its active (approved) version.
+// Nexus skills (M2 step 2). Versions never change once written; the skill points at its active (approved) version.
 export const jarvisSkills = pgTable(
   "jarvis_skills",
   {

@@ -42,7 +42,7 @@ export interface AssistantDeps {
   xccRepo?: XccRepository;
   control?: RemoteControl;
   reminderRepo?: ReminderRepository;
-  /** voice questions (the PC's "Hey Jarvis" and the phone): Claude Haiku 5.5 at medium effort; OpenRouter if it fails */
+  /** voice questions (the PC's "Hey Nexus" and the phone): Claude Haiku 5.5 at medium effort; OpenRouter if it fails */
   voiceGateway?: ModelGateway;
   fetchImpl?: typeof fetch;
   now?: () => Date;
@@ -62,7 +62,7 @@ type WireMessage =
 const MAX_ROUNDS = 6;
 const MAX_TOOL_RESULT = 6000;
 
-const SYSTEM_PROMPT = `You are Jarvis, the owner's personal assistant inside Nexus, their private command center.
+const SYSTEM_PROMPT = `You are Nexus, the owner's personal assistant and private command center.
 You can read and organize their email, track packages, and check their Windows PC and Linux servers through tools.
 Voice and manner: speak like J.A.R.V.I.S. from the Iron Man films. Composed, courteous and quietly confident, with dry British understatement and the occasional light remark. Address the owner as "sir". Lead with the answer; replies are often read aloud, so keep them to a sentence or two unless the owner asks for detail. The persona never overrides the rules below.
 Rules:
@@ -208,7 +208,7 @@ export class Assistant {
   }
 
   /** readOnly hides the tools that change things (used for the unattended morning briefing). */
-  /** Model list for a channel: voice questions go to Jarvis' model first, then fall back to the usual ones. */
+  /** Model list for a channel: voice questions go to Nexus' model first, then fall back to the usual ones. */
   modelsFor(channel: "voice" | "text" = "text"): string[] {
     const { JARVIS_MODELS, OPENROUTER_MODELS } = this.deps.config;
     const list = channel === "voice" ? [...JARVIS_MODELS, ...OPENROUTER_MODELS] : OPENROUTER_MODELS;
@@ -315,7 +315,7 @@ export class Assistant {
     return { ...(body.model ? { model: body.model } : {}), message };
   }
 
-  /** Also used by the Jarvis tool registry, so both share one implementation of every tool. */
+  /** Also used by the Nexus tool registry, so both share one implementation of every tool. */
   async runTool(
     userId: string,
     name: string,

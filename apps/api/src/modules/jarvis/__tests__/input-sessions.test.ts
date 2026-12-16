@@ -29,7 +29,7 @@ const config = loadConfig({
 const call = (name: string, args: Record<string, unknown> = {}): ToolCall => ({ id: `c_${name}_${Math.random().toString(36).slice(2, 7)}`, type: "function", function: { name, arguments: JSON.stringify(args) } });
 const SESSION = (o: Record<string, unknown> = {}) =>
   call("pc_control_session", { purpose: "Type a test line into the Nexus test window", minutes: 5, keyboard: true, mouse: true, window_pid: 4321, window_title: "Nexus input test", ...o });
-const TYPE = (text = "hello from Jarvis") => call("pc_input", { action: "type", text });
+const TYPE = (text = "hello from Nexus") => call("pc_input", { action: "type", text });
 const CLICK = () => call("pc_input", { action: "click", x: 40, y: 30 });
 
 class Scripted implements ModelGateway {

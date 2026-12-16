@@ -21,7 +21,7 @@ interface Socket {
   on(event: "close", cb: () => void): void;
 }
 
-/** Jarvis's voice for the phone: ElevenLabs straight to μ-law 8 kHz, the format Dial plays. */
+/** Nexus's voice for the phone: ElevenLabs straight to μ-law 8 kHz, the format Dial plays. */
 export async function synthesizePhone(config: AppConfig, text: string, fetchImpl: typeof fetch = fetch): Promise<Buffer> {
   return roboticMulaw(await synthesizeJarvis(config, text, fetchImpl, "ulaw_8000"));
 }
@@ -30,7 +30,7 @@ const MAX_CALL_TURNS_KEPT = 20; // a phone call's own history; calls are short (
 const MAX_CALLS_KEPT = 10;
 
 /**
- * The phone talks to the same assistant as "Hey Jarvis" on the PC (Claude Haiku 5.5 at medium effort), so it can check
+ * The phone talks to the same assistant as "Hey Nexus" on the PC (Claude Haiku 5.5 at medium effort), so it can check
  * mail, packages, the PC and servers. Read-only: a call can look, never act.
  */
 export function phoneDepsFromConfig(
@@ -44,7 +44,7 @@ export function phoneDepsFromConfig(
   return {
     ownerNumbers: ownerPhones(config),
     pin: config.PHONE_PIN,
-    // a single-owner server, as texting Jarvis assumes too
+    // a single-owner server, as texting Nexus assumes too
     ownerUserId: async () => (await authRepo.listUserIds())[0] ?? null,
     chat: async (userId, conversationId, message) => {
       const id = conversationId && calls.has(conversationId) ? conversationId : randomUUID();
@@ -64,8 +64,8 @@ export function phoneDepsFromConfig(
 }
 
 /**
- * Phoning Jarvis through Dial (getdial.ai) in self-hosted audio mode. Dial opens wss://<host>/api/v1/phone/dial/<call_id>
- * signed with DIAL_AUDIO_SECRET; anything unsigned is refused before the upgrade. Jarvis calls the owner only through
+ * Phoning Nexus through Dial (getdial.ai) in self-hosted audio mode. Dial opens wss://<host>/api/v1/phone/dial/<call_id>
+ * signed with DIAL_AUDIO_SECRET; anything unsigned is refused before the upgrade. Nexus calls the owner only through
  * POST /api/v1/phone/call, which always dials OWNER_PHONE_NUMBER.
  */
 export function registerPhoneRoutes(app: FastifyInstance, deps: { config: AppConfig; authRepo: AuthRepository; line: PhoneLine; fetchImpl?: typeof fetch; now?: () => number }): void {
@@ -124,7 +124,7 @@ export function registerPhoneRoutes(app: FastifyInstance, deps: { config: AppCon
       if (!phoneCallsConfigured(config)) throw new AppHttpError(503, "PHONE_NOT_SET_UP", "Phone calls are not set up on this server.");
       const body = (request.body ?? {}) as { message?: string };
       // the destination is never taken from the request: Nexus can phone the owner and no one else
-      const greeting = body.message ? `Hello, it's Jarvis. ${body.message}` : "Hello, it's Jarvis. You asked me to call.";
+      const greeting = body.message ? `Hello, it's Nexus. ${body.message}` : "Hello, it's Nexus. You asked me to call.";
       try {
         return { callId: await placeOwnerCall(config, line.placed, greeting, fetchImpl) };
       } catch (err) {

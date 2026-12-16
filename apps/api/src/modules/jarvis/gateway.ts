@@ -1,5 +1,5 @@
 /**
- * The one door every Jarvis model request goes through. The runtime only sees ModelGateway.
+ * The one door every Nexus model request goes through. The runtime only sees ModelGateway.
  * Routing is an ordered list of provider:model pairs (JARVIS_MODEL_ROUTES); each provider is an adapter
  * for its own wire format, so models and providers change by configuration, not by code.
  *
@@ -17,7 +17,7 @@ export interface ToolCall {
   extra_content?: { google?: { thought_signature?: string }; anthropic?: { thinking?: unknown[] } };
 }
 
-// Google's documented stand-in for a tool call Gemini did not make (Jarvis's recall step, a fallback model's call)
+// Google's documented stand-in for a tool call Gemini did not make (Nexus's recall step, a fallback model's call)
 const PLACEHOLDER_SIGNATURE = "skip_thought_signature_validator";
 
 /** A user turn may carry images (data: or https: URLs); such a request only goes to vision routes. */
@@ -143,7 +143,7 @@ export interface ProviderOptions {
   fetchImpl?: typeof fetch;
 }
 
-const USER_AGENT = "Nexus-Jarvis/1.0"; // honest identity; never impersonate another client
+const USER_AGENT = "Nexus-Nexus/1.0"; // honest identity; never impersonate another client
 
 interface Posted {
   status: number;
@@ -166,7 +166,7 @@ async function post(opts: ProviderOptions, path: string, body: unknown): Promise
   try {
     res = await (opts.fetchImpl ?? fetch)(`${opts.baseUrl}${path}`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${opts.apiKey}`, "Content-Type": "application/json", "User-Agent": USER_AGENT, "X-Title": "Nexus Jarvis" },
+      headers: { Authorization: `Bearer ${opts.apiKey}`, "Content-Type": "application/json", "User-Agent": USER_AGENT, "X-Title": "Nexus" },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(opts.timeoutMs)
     });

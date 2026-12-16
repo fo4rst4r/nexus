@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { frameLevel, mulawToWav, speakable } from "./audio.js";
 
 /**
- * One phone call with Jarvis over Dial's audio pipe (μ-law 8 kHz, JSON frames). The phone is chat only: no Jobs,
+ * One phone call with Nexus over Dial's audio pipe (μ-law 8 kHz, JSON frames). The phone is chat only: no Jobs,
  * no PC tools and no approvals, because a voice on a phone line can be faked. Calls in must key the owner's PIN
  * first; calls out are ones Nexus placed to the owner's own number. Neither audio nor words are logged.
  */
@@ -10,7 +10,7 @@ import { frameLevel, mulawToWav, speakable } from "./audio.js";
 export const FRAME_MS = 20;
 export const SPEECH_LEVEL = 900; // RMS of 16-bit samples; line noise sits well below
 const START_FRAMES = 3; // 60 ms of speech opens an utterance
-const BARGE_IN_FRAMES = 10; // 200 ms while Jarvis talks, so its own echo does not interrupt it
+const BARGE_IN_FRAMES = 10; // 200 ms while Nexus talks, so its own echo does not interrupt it
 const END_SILENCE_FRAMES = 35; // 700 ms of quiet closes it
 const MIN_VOICED_FRAMES = 12; // under 240 ms of speech is a cough or a click
 const MAX_UTTERANCE_FRAMES = 750; // 15 s
@@ -28,11 +28,11 @@ const CHUNK_BYTES = 3200; // 400 ms of μ-law per media frame
 export type Outbound = { type: "media"; payload: string } | { type: "mark"; name: string } | { type: "clear" } | { type: "end_call" } | { type: "ping_pong"; timestamp: unknown };
 
 export interface CallDeps {
-  /** the owner's phones: the only numbers Jarvis calls or answers */
+  /** the owner's phones: the only numbers Nexus calls or answers */
   ownerNumbers: string[];
   pin: string;
   ownerUserId: () => Promise<string | null>;
-  /** one Jarvis chat turn on the phone channel; the reply text */
+  /** one Nexus chat turn on the phone channel; the reply text */
   chat: (userId: string, conversationId: string | undefined, message: string) => Promise<{ conversationId: string; reply: string } | null>;
   stt: (wav: Buffer) => Promise<string>;
   /** speech as μ-law 8 kHz */
@@ -51,7 +51,7 @@ interface Connected {
 
 const digits = (v: unknown) => (typeof v === "string" ? v.replace(/\D/g, "") : "");
 
-/** Calls Nexus placed, shared between the worker that dials and the API that answers: what Jarvis says first. */
+/** Calls Nexus placed, shared between the worker that dials and the API that answers: what Nexus says first. */
 export interface PlacedCalls {
   put(callId: string, greeting: string): Promise<void>;
   /** the greeting, once: a call id can be answered only one time */
@@ -176,14 +176,14 @@ export class PhoneCall {
 
   start(greeting?: string) {
     this.timers.push(setTimeout(() => this.goodbye("That's our time for this call. Goodbye."), MAX_CALL_MS - 20_000)); // before Dial cuts the line
-    if (this.authenticated) this.say(greeting ?? "Hello, it's Jarvis.");
+    if (this.authenticated) this.say(greeting ?? "Hello, it's Nexus.");
     else {
-      this.say("Jarvis here. Please key in your PIN, then the hash key.");
+      this.say("Nexus here. Please key in your PIN, then the hash key.");
       this.timers.push(setTimeout(() => !this.authenticated && this.goodbye("I didn't get a PIN. Goodbye."), PIN_TIMEOUT_MS));
     }
   }
 
-  /** Never waits: a ping is answered at once even while Jarvis is thinking. */
+  /** Never waits: a ping is answered at once even while Nexus is thinking. */
   receive(frame: unknown) {
     if (typeof frame !== "object" || frame === null) return;
     const f = frame as Record<string, unknown>;
@@ -242,7 +242,7 @@ export class PhoneCall {
     this.speechRun = speech ? this.speechRun + 1 : 0;
     if (this.speechRun < (this.speakingMark ? BARGE_IN_FRAMES : START_FRAMES)) return;
     if (this.speakingMark) {
-      // the caller talks over Jarvis: stop playback, and listen
+      // the caller talks over Nexus: stop playback, and listen
       this.send({ type: "clear" });
       this.speakingMark = null;
     }

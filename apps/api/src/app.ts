@@ -377,7 +377,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     const memory = deps.jarvisMemory ?? (deps.jarvisMemoryStore ? createMemoryService(config, deps.jarvisMemoryStore, deps.jarvisRepo) : undefined);
     const chat = new JarvisChat(deps.jarvisRepo, gateway, undefined, memory);
     registerJarvisRoutes(app, { config, authRepo, repo: deps.jarvisRepo, chat });
-    // phoning Jarvis (Dial audio pipe): the voice assistant, read-only; never Jobs or actions
+    // phoning Nexus (Dial audio pipe): the voice assistant, read-only; never Jobs or actions
     const phoneLine = new PhoneLine(phoneDepsFromConfig(config, authRepo, assistant, (event, fields) => app.log.info({ event, ...fields }, "phone"), deps.phoneFetch), deps.phonePlaced);
     registerPhoneRoutes(app, { config, authRepo, line: phoneLine, ...(deps.phoneFetch ? { fetchImpl: deps.phoneFetch } : {}) });
     if (deps.jarvisJobs && deps.jarvisPermissions && deps.enqueueJarvisJob) {

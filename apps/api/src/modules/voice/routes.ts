@@ -18,7 +18,7 @@ const SpeakBodySchema = Type.Object({
 let savedSettings: { voiceId: string; settings: Record<string, unknown> } | null = null;
 
 /**
- * The voice's own saved settings with Jarvis's speaking rate. ElevenLabs does not say whether a request that sets only
+ * The voice's own saved settings with Nexus's speaking rate. ElevenLabs does not say whether a request that sets only
  * speed keeps the rest, so the saved ones are read once and sent along. Unreadable: speed alone.
  */
 export async function jarvisVoiceSettings(config: AppConfig, fetchImpl: typeof fetch = fetch): Promise<Record<string, unknown>> {
@@ -95,7 +95,7 @@ export function questionText(raw: string): string {
 }
 
 /**
- * Jarvis' voice for the desktop and iOS apps. The API key stays on the server; only the answer
+ * Nexus' voice for the desktop and iOS apps. The API key stays on the server; only the answer
  * text goes to ElevenLabs. Microphone audio never reaches the server.
  */
 export function registerVoiceRoutes(
@@ -109,7 +109,7 @@ export function registerVoiceRoutes(
     done(null, body)
   );
 
-  // Only called after the owner woke Jarvis or pressed the mic: the question audio goes to ElevenLabs, nothing else does.
+  // Only called after the owner woke Nexus or pressed the mic: the question audio goes to ElevenLabs, nothing else does.
   app.post(
     "/api/v1/voice/transcribe",
     { preHandler: requireClient, config: { rateLimit: { max: 20, timeWindow: "1 minute" } } },
@@ -134,13 +134,13 @@ export function registerVoiceRoutes(
     "/api/v1/voice/speak",
     {
       preHandler: requireClient,
-      // format=wav: the Windows app's voice, with Jarvis's synthetic colour; the default mp3 is the plain voice (iOS)
+      // format=wav: the Windows app's voice, with Nexus's synthetic colour; the default mp3 is the plain voice (iOS)
       schema: { body: SpeakBodySchema, querystring: Type.Object({ format: Type.Optional(Type.Union([Type.Literal("mp3"), Type.Literal("wav")])) }) },
       config: { rateLimit: { max: 30, timeWindow: "1 minute" } }
     },
     async (request, reply) => {
       if (!deps.config.ELEVENLABS_API_KEY || !deps.config.ELEVENLABS_VOICE_ID) {
-        throw new AppHttpError(503, "VOICE_NOT_CONFIGURED", "The Jarvis voice needs ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in the server .env.");
+        throw new AppHttpError(503, "VOICE_NOT_CONFIGURED", "The Nexus voice needs ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in the server .env.");
       }
       const { text } = request.body as { text: string };
       try {

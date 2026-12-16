@@ -15,8 +15,8 @@ const base = {
   OPENROUTER_MODELS: "qwen/test,free/fallback"
 };
 
-describe("Jarvis model routing", () => {
-  it("sends voice questions to the Jarvis model first, typed ones to Qwen", async () => {
+describe("Nexus model routing", () => {
+  it("sends voice questions to the Nexus model first, typed ones to Qwen", async () => {
     const config = loadConfig({ ...base, JARVIS_MODELS: "openai/gpt-6.2-sol" });
     const sent: Array<{ models: string[] }> = [];
     const fetchImpl = (async (_u: string, init: RequestInit) => {
@@ -67,7 +67,7 @@ describe("Jarvis model routing", () => {
   });
 });
 
-describe("Jarvis voice (ElevenLabs)", () => {
+describe("Nexus voice (ElevenLabs)", () => {
   it("asks ElevenLabs for the configured voice and returns the audio", async () => {
     const config = loadConfig({ ...base, ELEVENLABS_API_KEY: "el-key", ELEVENLABS_VOICE_ID: "voice123" });
     let url = "";
@@ -91,7 +91,7 @@ describe("Jarvis voice (ElevenLabs)", () => {
 
     expect(url).toContain("/v1/text-to-speech/voice123");
     expect(headers["xi-api-key"]).toBe("el-key");
-    // the voice keeps its own saved settings; only the speaking rate is Jarvis's
+    // the voice keeps its own saved settings; only the speaking rate is Nexus's
     expect(body).toEqual({ text: "Again.", model_id: "eleven_turbo_v2_5", voice_settings: { stability: 0.4, similarity_boost: 0.8, style: 0.1, use_speaker_boost: true, speed: 1.15 } });
     expect(settingsReads).toBe(1);
     expect(audio.subarray(0, 3).toString("latin1")).toBe("ID3");

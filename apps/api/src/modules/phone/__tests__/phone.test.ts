@@ -136,7 +136,7 @@ describe("a phone call", () => {
     const t = setup();
     t.handle(connected());
     await flush();
-    expect(t.spoken).toEqual(["Jarvis here. Please key in your PIN, then the hash key."]);
+    expect(t.spoken).toEqual(["Nexus here. Please key in your PIN, then the hash key."]);
     t.talk(20);
     t.talk(40, quiet);
     await flush();
@@ -200,7 +200,7 @@ describe("a phone call", () => {
     expect(t.logs.at(-1)).toMatchObject({ event: "phone_ended", reason: "caller_hangup", turns: 2 });
   });
 
-  it("answers pings at once while Jarvis is still thinking", async () => {
+  it("answers pings at once while Nexus is still thinking", async () => {
     let release: () => void = () => undefined;
     const t = setup({ chat: () => new Promise((r) => (release = () => r({ conversationId: "c", reply: "Done." }))) });
     t.handle(connected());
@@ -231,10 +231,10 @@ describe("a phone call", () => {
 
   it("a call Nexus placed to the owner starts with its message and needs no PIN", async () => {
     const t = setup();
-    await t.line.placed.put("call_1", "Hello, it's Jarvis. Your parcel is out for delivery.");
+    await t.line.placed.put("call_1", "Hello, it's Nexus. Your parcel is out for delivery.");
     t.handle(connected({ direction: "outbound", from: "+15559990000", to: OWNER }));
     await flush();
-    expect(t.spoken).toEqual(["Hello, it's Jarvis. Your parcel is out for delivery."]);
+    expect(t.spoken).toEqual(["Hello, it's Nexus. Your parcel is out for delivery."]);
     t.handle({ type: "call_ended", reason: "caller_hangup" });
   });
 
@@ -332,7 +332,7 @@ describe("phone routes", () => {
     await a.close();
   });
 
-  it("Jarvis calls the owner's number only, whatever the request asks", async () => {
+  it("Nexus calls the owner's number only, whatever the request asks", async () => {
     const { a, calls } = await app();
     expect((await a.inject({ method: "POST", url: "/api/v1/phone/call", payload: {} })).statusCode).toBe(401);
     await a.inject({ method: "POST", url: "/api/v1/auth/bootstrap", payload: { username: "owner", displayName: "Owner", password: "StrongNexusPassword!2026" } });

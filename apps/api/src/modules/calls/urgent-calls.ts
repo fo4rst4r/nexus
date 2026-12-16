@@ -3,7 +3,7 @@ import type { NotificationRecord, NotificationRepository } from "../notification
 import type { NotificationDispatcher } from "../notifications/dispatcher.js";
 
 /**
- * Jarvis messages the owner at fixed times (CALL_TIMES, default 12:30 and 17:00) and only when something
+ * Nexus messages the owner at fixed times (CALL_TIMES, default 12:30 and 17:00) and only when something
  * VERY urgent arrived since the last message: a package out for delivery, delivered or with an exception,
  * or an AI-flagged urgent email about a payment. Sign-in and security alerts never count.
  * Every alert goes out as a push notification (ntfy / app), plus a text from the Infobip number when set.
@@ -147,7 +147,7 @@ export async function runUrgentAlerts(
       userId,
       category: "ai_summary",
       priority: "high",
-      title: "Jarvis",
+      title: "Nexus",
       body: text,
       deepLink: `nexus://jarvis?alert=${encodeURIComponent(text.slice(0, 600))}`
     });
