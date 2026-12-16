@@ -47,6 +47,9 @@ public partial class App : Application
         // wait for "show yourself" from later launches without blocking the UI thread
         ThreadPool.RegisterWaitForSingleObject(_showSignal, (_, _) => Dispatcher.BeginInvoke(ShowWindow), null, Timeout.Infinite, executeOnlyOnce: false);
 
+        // the voice assistant runs beside the app (not in test copies with their own data folder)
+        if (!Services.AppPaths.Overridden) Services.AssistantEngine.Start();
+
         if (!e.Args.Contains("--tray")) ShowWindow();
         else
         {

@@ -22,6 +22,7 @@ public sealed class TrayIcon : IDisposable
             Font = new System.Drawing.Font("Segoe UI", 9.5f)
         };
         menu.Items.Add("Open Nexus", null, (_, _) => open());
+        menu.Items.Add("Open Nexus assistant", null, (_, _) => Services.AssistantEngine.Start(open: true));
         menu.Items.Add("Refresh now", null, (_, _) => refresh());
         menu.Items.Add("Sign out", null, (_, _) => signOut());
         menu.Items.Add(new Forms.ToolStripSeparator());
