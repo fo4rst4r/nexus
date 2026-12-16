@@ -11,7 +11,7 @@ const config = {
   INFOBIP_API_KEY: "k",
   INFOBIP_BASE_URL: "https://x.api.infobip.com",
   INFOBIP_SMS_FROM: "+447491163443",
-  OWNER_PHONE_NUMBER: "+17873753621",
+  OWNER_PHONE_NUMBER: "+15555550123",
   CALL_TZ: "America/La_Paz"
 } as AppConfig;
 
@@ -33,7 +33,7 @@ const sms = (from: string, text: string, messageId = "m1") => ({ results: [{ mes
 describe("texting Nexus", () => {
   it("answers the owner read-only and texts the reply back", async () => {
     const { app, run, send } = setup();
-    const res = await app.inject({ method: "POST", url: `/api/v1/sms/inbound/${SECRET}`, payload: sms("17873753621", "Where are my packages?") });
+    const res = await app.inject({ method: "POST", url: `/api/v1/sms/inbound/${SECRET}`, payload: sms("15555550123", "Where are my packages?") });
     expect(res.statusCode).toBe(200);
     await vi.waitFor(() => expect(send).toHaveBeenCalledWith("Two packages arrive today, sir."));
     expect(run).toHaveBeenCalledWith("u1", [{ role: "user", content: "Where are my packages?" }], expect.objectContaining({ readOnly: true }));
@@ -41,10 +41,10 @@ describe("texting Nexus", () => {
 
   it("ignores other senders, duplicates and a wrong secret", async () => {
     const { app, run } = setup();
-    expect((await app.inject({ method: "POST", url: "/api/v1/sms/inbound/wrong-wrong-wrong-wro", payload: sms("17873753621", "hi") })).statusCode).toBe(404);
+    expect((await app.inject({ method: "POST", url: "/api/v1/sms/inbound/wrong-wrong-wrong-wro", payload: sms("15555550123", "hi") })).statusCode).toBe(404);
     await app.inject({ method: "POST", url: `/api/v1/sms/inbound/${SECRET}`, payload: sms("15550001111", "hi") });
-    await app.inject({ method: "POST", url: `/api/v1/sms/inbound/${SECRET}`, payload: sms("17873753621", "hi", "dup") });
-    await app.inject({ method: "POST", url: `/api/v1/sms/inbound/${SECRET}`, payload: sms("17873753621", "hi", "dup") });
+    await app.inject({ method: "POST", url: `/api/v1/sms/inbound/${SECRET}`, payload: sms("15555550123", "hi", "dup") });
+    await app.inject({ method: "POST", url: `/api/v1/sms/inbound/${SECRET}`, payload: sms("15555550123", "hi", "dup") });
     await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(1));
     await new Promise((r) => setTimeout(r, 50));
     expect(run).toHaveBeenCalledTimes(1);

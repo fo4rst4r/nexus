@@ -68,7 +68,7 @@ describe("alert windows", () => {
     INFOBIP_API_KEY: "ib",
     INFOBIP_BASE_URL: "https://abc.api.infobip.com",
     INFOBIP_SMS_FROM: "+447491163443",
-    OWNER_PHONE_NUMBER: "+17873753621"
+    OWNER_PHONE_NUMBER: "+15555550123"
   };
 
   it("pushes once, and stays quiet when nothing new arrived", async () => {
@@ -110,7 +110,7 @@ describe("alert windows", () => {
     expect(sent[0]!.url).toBe("https://abc.api.infobip.com/sms/2/text/advanced");
     const msg = JSON.parse(sent[0]!.body).messages[0];
     expect(msg.from).toBe("447491163443");
-    expect(msg.destinations).toEqual([{ to: "17873753621" }]);
+    expect(msg.destinations).toEqual([{ to: "15555550123" }]);
     expect(msg.text).toContain("Desk lamp is out for delivery today.");
   });
 
