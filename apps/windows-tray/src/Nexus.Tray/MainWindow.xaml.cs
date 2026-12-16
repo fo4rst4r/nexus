@@ -354,10 +354,13 @@ public partial class MainWindow : Window
         InboxBadgeText.Text = unread.ToString(CultureInfo.CurrentCulture);
 
         var mail = NavInbox.IsChecked == true;
+        var hud = NavAsk.IsChecked == true && Services.AssistantEngine.Installed;
         Workspace.Visibility = mail ? Visibility.Visible : Visibility.Collapsed;
-        RowsScroll.Visibility = mail ? Visibility.Collapsed : Visibility.Visible;
+        AssistantHost.Visibility = hud ? Visibility.Visible : Visibility.Collapsed;
+        RowsScroll.Visibility = mail || hud ? Visibility.Collapsed : Visibility.Visible;
 
         if (mail) RenderMailWorkspace(unread);
+        else if (hud) RenderAssistantHud();
         else if (NavPackages.IsChecked == true) RenderPackages();
         else if (NavPc.IsChecked == true) RenderPc();
         else if (NavServers.IsChecked == true) RenderServers();

@@ -9,7 +9,7 @@ public sealed class TrayIcon : IDisposable
     private readonly Forms.NotifyIcon _icon;
     private bool _hintShown;
 
-    public TrayIcon(Action open, Action refresh, Action signOut, Action quit, Action emergencyStop)
+    public TrayIcon(Action open, Action openAsk, Action refresh, Action signOut, Action quit, Action emergencyStop)
     {
         var iconStream = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/nexus.ico"))!.Stream;
         // the tray menu matches the in-app popovers: #1E1E24, light text, a soft highlight row
@@ -22,7 +22,7 @@ public sealed class TrayIcon : IDisposable
             Font = new System.Drawing.Font("Segoe UI", 9.5f)
         };
         menu.Items.Add("Open Nexus", null, (_, _) => open());
-        menu.Items.Add("Open Nexus assistant", null, (_, _) => Services.AssistantEngine.Start(open: true));
+        menu.Items.Add("Ask Nexus", null, (_, _) => openAsk());
         // Pilot / Vision follow the assistant: read when the menu opens, flipped on click
         var pilot = new Forms.ToolStripMenuItem("Pilot mode") { CheckOnClick = true, Enabled = false };
         var vision = new Forms.ToolStripMenuItem("Vision mode") { CheckOnClick = true, Enabled = false };

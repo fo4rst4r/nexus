@@ -205,6 +205,8 @@
                     </ScrollViewer>
                     <!-- the mail workspace keeps its own two scrolling panes, so it lives outside the page scroll -->
                     <Grid x:Name="Workspace" Visibility="Collapsed" Margin="0,0,0,14"/>
+                    <!-- the voice assistant's screen (MainWindow.AssistantHud.cs), kept alive between pages -->
+                    <Grid x:Name="AssistantHost" Visibility="Collapsed" Margin="0,0,0,14"/>
                 </Grid>
             </Grid>
         </Grid>

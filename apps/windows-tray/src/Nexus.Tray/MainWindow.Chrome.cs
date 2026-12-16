@@ -72,7 +72,8 @@ public partial class MainWindow
             Show();
             if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
             Activate();
-            if (DashboardView.Visibility == Visibility.Visible) { NavAsk.IsChecked = true; _ = ToggleListeningAsync(); }
+            // the assistant listens on its own; the old built-in voice only when it isn't installed
+            if (DashboardView.Visibility == Visibility.Visible) { NavAsk.IsChecked = true; if (!Services.AssistantEngine.Installed) _ = ToggleListeningAsync(); }
             handled = true;
             return IntPtr.Zero;
         }

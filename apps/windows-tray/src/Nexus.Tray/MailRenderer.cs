@@ -16,7 +16,7 @@ public static class MailRenderer
     private static Task<CoreWebView2Environment>? _environment;
 
     // the default data folder sits next to the exe (the Downloads folder after publish)
-    private static Task<CoreWebView2Environment> Environment() => _environment ??= CoreWebView2Environment.CreateAsync(null,
+    internal static Task<CoreWebView2Environment> Environment() => _environment ??= CoreWebView2Environment.CreateAsync(null,
         System.IO.Path.Combine(Services.AppPaths.Data, "WebView2"));
 
     /// <summary>NavigateToString takes at most 2 MB; larger mail falls back to its text body.</summary>

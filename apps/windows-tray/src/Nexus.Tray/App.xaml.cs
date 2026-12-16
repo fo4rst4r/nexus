@@ -7,6 +7,7 @@ public partial class App : Application
     private const string InstanceName = "Nexus.Tray.SingleInstance";
     private Mutex? _instanceMutex;
     private EventWaitHandle? _showSignal;
+    private EventWaitHandle? _askSignal;
     private TrayIcon? _tray;
     private MainWindow? _window;
 
@@ -40,15 +41,21 @@ public partial class App : Application
         }
 
         _window = new MainWindow();
-        _tray = new TrayIcon(ShowWindow, () => _ = _window.RefreshNowAsync(), () => _ = _window.SignOutAsync(), Quit, () => _ = _window.EmergencyStopAsync());
+        _tray = new TrayIcon(ShowWindow, () => { ShowWindow(); _window.OpenAsk(); }, () => _ = _window.RefreshNowAsync(), () => _ = _window.SignOutAsync(), Quit, () => _ = _window.EmergencyStopAsync());
         _window.Notify = _tray.Notify;
         _window.HiddenToTray += _tray.ShowHiddenHintOnce;
 
         // wait for "show yourself" from later launches without blocking the UI thread
         ThreadPool.RegisterWaitForSingleObject(_showSignal, (_, _) => Dispatcher.BeginInvoke(ShowWindow), null, Timeout.Infinite, executeOnlyOnce: false);
 
-        // the voice assistant runs beside the app (not in test copies with their own data folder)
-        if (!Services.AppPaths.Overridden) Services.AssistantEngine.Start();
+        // the voice assistant runs inside this app (not in test copies with their own data folder);
+        // its orb click and "learn my voice" ask for the Ask page through this event
+        if (!Services.AppPaths.Overridden)
+        {
+            _askSignal = new EventWaitHandle(false, EventResetMode.AutoReset, Services.AssistantEngine.ShowEvent);
+            ThreadPool.RegisterWaitForSingleObject(_askSignal, (_, _) => Dispatcher.BeginInvoke(() => { ShowWindow(); _window?.OpenAsk(); }), null, Timeout.Infinite, executeOnlyOnce: false);
+            Services.AssistantEngine.Start();
+        }
 
         if (!e.Args.Contains("--tray")) ShowWindow();
         else
@@ -70,6 +77,7 @@ public partial class App : Application
     private void Quit()
     {
         IsQuitting = true;
+        if (!Services.AppPaths.Overridden) Services.AssistantEngine.Stop(); // the voice assistant quits with the app
         _window?.Close();
         _tray?.Dispose();
         Shutdown();
